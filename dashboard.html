@@ -2,1016 +2,727 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ProTap Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ProTap — Mon espace</title>
   <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --gold: #C9A84C; --gold-light: #E8C97A; --dark: #0d1621; --dark2: #15202e; --dark3: #1c2b3a; --text: #F0EDE6; --text-muted: #8A8478; --border: rgba(201,168,76,0.18); --green: #4CAF7D; --blue: #4A9ECA; --red: #C0392B; }
-    html, body { min-height: 100vh; background: var(--dark); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; -webkit-font-smoothing: antialiased; }
+    :root { --gold: #C9A84C; --gold-light: #E8C97A; --dark: #0d1621; --dark2: #15202e; --dark3: #1c2b3a; --text: #F0EDE6; --muted: #8A8478; --border: rgba(201,168,76,0.18); --line: rgba(240,237,230,0.07); --green: #4CAF7D; --red: #E0675A; --wa: #25D366; }
+    html, body { background: var(--dark); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; -webkit-font-smoothing: antialiased; }
+    body { min-height: 100vh; }
+    button, input, select, textarea { font-family: inherit; }
+    a { color: inherit; }
 
-    /* LOGIN */
-    .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201,168,76,0.08) 0%, transparent 70%), var(--dark); }
-    .login-box { background: var(--dark2); border: 1px solid var(--border); border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 380px; }
-    .login-logo { font-family: 'DM Sans', sans-serif; font-size: 24px; font-weight: 400; color: var(--text); text-align: center; margin-bottom: 8px; letter-spacing: 0.05em; }
-    .login-logo span { color: var(--gold); }
-    .login-sub { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 32px; }
-    .login-label { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 6px; }
-    .login-input { width: 100%; padding: 13px 16px; background: var(--dark); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 300; outline: none; margin-bottom: 14px; transition: border-color 0.2s; }
-    .login-input:focus { border-color: rgba(201,168,76,0.5); }
-    .login-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); border: none; border-radius: 10px; color: var(--dark); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; margin-top: 6px; }
-    .login-error { display: none; padding: 12px; background: rgba(192,57,43,0.1); border: 1px solid rgba(192,57,43,0.2); border-radius: 8px; color: #C0392B; font-size: 12px; text-align: center; margin-top: 12px; }
-    .login-error.show { display: block; }
+    /* Connexion */
+    .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-box { background: var(--dark2); border: 1px solid var(--border); border-radius: 20px; padding: 36px 28px; width: 100%; max-width: 380px; }
+    .logo { font-size: 22px; font-weight: 400; letter-spacing: 0.04em; }
+    .logo span { color: var(--gold); }
+    .login-box .logo { text-align: center; margin-bottom: 6px; font-size: 26px; }
+    .login-sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 28px; }
+    .lbl { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 6px; }
+    .inp { width: 100%; padding: 13px 14px; background: var(--dark); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: 15px; font-weight: 300; outline: none; }
+    .inp:focus { border-color: rgba(201,168,76,0.55); }
+    textarea.inp { resize: vertical; min-height: 90px; }
+    .btn-gold { width: 100%; padding: 14px; background: var(--gold); border: none; border-radius: 12px; color: var(--dark); font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 20px; }
+    .btn-gold:active { transform: scale(0.99); }
+    .btn-gold[disabled] { opacity: 0.6; cursor: default; }
+    .btn-line { padding: 10px 14px; background: transparent; border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 13px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .err { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(224,103,90,0.1); color: var(--red); font-size: 13px; text-align: center; }
+    .err.show { display: block; }
 
-    /* APP */
-    .app { display: none; min-height: 100vh; flex-direction: column; }
-    .header { background: var(--dark2); border-bottom: 1px solid var(--border); padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
-    .header-logo { font-size: 18px; font-weight: 400; color: var(--text); letter-spacing: 0.05em; }
-    .header-logo span { color: var(--gold); }
-    .header-right { display: flex; align-items: center; gap: 10px; }
-    .header-name { font-size: 13px; color: var(--text-muted); }
-    .tabs { background: var(--dark2); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; gap: 0; }
-    .tab { padding: 14px 20px; font-size: 12px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: color 0.2s, border-color 0.2s; }
-    .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
-    .page { display: none; flex: 1; }
-    .page.active { display: block; }
-    .main { max-width: 960px; margin: 0 auto; padding: 28px 24px; }
-    .section-title { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; opacity: 0.8; }
+    /* App */
+    .app { display: none; }
+    .top { position: sticky; top: 0; z-index: 20; background: var(--dark2); border-bottom: 1px solid var(--border); }
+    .top-in { max-width: 960px; margin: 0 auto; padding: 0 18px; height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .top-right { display: flex; align-items: center; gap: 8px; }
+    .lang { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 5px 8px; font-size: 12px; cursor: pointer; }
+    .lang.on { color: var(--gold); border-color: var(--gold); }
+    .icon-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 6px; display: flex; }
+    .tabs { display: flex; gap: 4px; }
+    .tab { background: none; border: none; color: var(--muted); font-size: 14px; padding: 19px 14px; border-bottom: 2px solid transparent; cursor: pointer; display: flex; align-items: center; gap: 7px; }
+    .tab.on { color: var(--gold); border-bottom-color: var(--gold); }
+    .tab svg, .nav-btn svg { width: 20px; height: 20px; }
+    .main { max-width: 960px; margin: 0 auto; padding: 22px 18px 110px; }
+    .page { display: none; }
+    .page.on { display: block; }
+    .hello { font-size: 20px; font-weight: 400; margin-bottom: 16px; }
+    .hello span { color: var(--gold); }
 
-    /* STATS */
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
-    .stat-card { background: var(--dark2); border: 1px solid var(--border); border-radius: 14px; padding: 20px 18px; }
-    .stat-label { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
-    .stat-value { font-size: 36px; font-weight: 200; color: var(--gold); line-height: 1; margin-bottom: 6px; }
-    .stat-sublabel { font-size: 11px; color: var(--text-muted); }
-    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
-    .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-    .chart-card { background: var(--dark2); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
-    .badge-new { font-size: 9px; color: var(--green); background: rgba(76,175,125,0.1); border: 1px solid rgba(76,175,125,0.2); padding: 2px 8px; border-radius: 100px; margin-left: 6px; }
-    .loading { color: var(--text-muted); font-size: 13px; padding: 20px 0; }
+    /* Chiffres */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+    .stat { background: var(--dark2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 10px; text-align: center; }
+    .stat b { display: block; font-size: 26px; font-weight: 300; color: var(--gold); line-height: 1.1; }
+    .stat small { font-size: 12px; color: var(--muted); }
+    .stat.new b { color: var(--green); }
 
-    /* TABLE */
-    .table-actions { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; flex-wrap: wrap; }
-    .search-input { flex: 1; min-width: 180px; padding: 10px 14px; background: var(--dark2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; }
-    .refresh-btn { padding: 10px 16px; background: transparent; border: 1px solid var(--border); border-radius: 10px; color: var(--text-muted); font-family: 'DM Sans', sans-serif; font-size: 12px; cursor: pointer; white-space: nowrap; }
-    .refresh-btn:hover { border-color: var(--gold); color: var(--gold); }
-    .table-wrap { background: var(--dark2); border: 1px solid var(--border); border-radius: 14px; overflow: auto; }
-    .table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .table th { padding: 12px 16px; text-align: left; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); font-weight: 400; }
-    .table td { padding: 12px 16px; border-bottom: 1px solid rgba(201,168,76,0.06); color: var(--text); vertical-align: middle; }
-    .table tr:last-child td { border-bottom: none; }
+    /* Contacts */
+    .h2 { font-size: 16px; font-weight: 500; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .search { margin-bottom: 12px; }
+    .list { background: var(--dark2); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .c-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    .c-row:last-child { border-bottom: none; }
+    .c-av { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--dark3); color: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; }
+    .c-info { flex: 1; min-width: 0; }
+    .c-name { font-size: 15px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-meta { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge { font-size: 11px; color: var(--green); background: rgba(76,175,125,0.12); padding: 1px 7px; border-radius: 20px; margin-right: 6px; }
+    .c-acts { display: flex; gap: 8px; flex: none; }
+    .act { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--gold); text-decoration: none; background: transparent; }
+    .act svg { width: 18px; height: 18px; }
+    .act.wa { color: var(--wa); }
+    .act.off { opacity: 0.25; pointer-events: none; }
+    .empty { padding: 34px 20px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .more-stats { margin-top: 22px; }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    .sum { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--dark2); border: 1px solid var(--border); border-radius: 14px; font-size: 14px; color: var(--text); }
+    .sum .chev { transition: transform 0.2s; color: var(--muted); }
+    details[open] .sum .chev { transform: rotate(180deg); }
+    details[open] .sum { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .det-body { background: var(--dark2); border: 1px solid var(--border); border-top: none; border-radius: 0 0 14px 14px; padding: 16px; }
+    .mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .mini div { background: var(--dark); border-radius: 10px; padding: 10px 6px; text-align: center; }
+    .mini b { display: block; font-size: 18px; font-weight: 400; color: var(--gold); }
+    .mini small { font-size: 11px; color: var(--muted); }
 
-    /* BACK OFFICE */
-    .bo-section { background: var(--dark2); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 16px; }
-    .bo-section-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
-    .bo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .bo-field { display: flex; flex-direction: column; gap: 6px; }
-    .bo-field.full { grid-column: 1 / -1; }
-    .bo-label { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); }
-    .bo-input { padding: 11px 14px; background: var(--dark); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 300; outline: none; transition: border-color 0.2s; width: 100%; }
-    .bo-input:focus { border-color: rgba(201,168,76,0.4); }
-    .bo-textarea { padding: 11px 14px; background: var(--dark); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 300; outline: none; resize: vertical; min-height: 80px; width: 100%; }
-    .bo-save-btn { padding: 12px 24px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); border: none; border-radius: 10px; color: var(--dark); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; margin-top: 16px; }
-    .bo-toggle { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--dark); border: 1px solid var(--border); border-radius: 10px; }
-    .bo-toggle input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--gold); cursor: pointer; }
-    .bo-toggle label { font-size: 13px; color: var(--text); cursor: pointer; }
-    .bo-success { display: none; padding: 10px 14px; background: rgba(76,175,125,0.1); border: 1px solid rgba(76,175,125,0.2); border-radius: 8px; color: var(--green); font-size: 12px; margin-top: 10px; }
-    .bo-success.show { display: block; }
-    .upload-btn-label { padding: 10px 16px; background: rgba(201,168,76,0.1); border: 1px solid var(--border); border-radius: 10px; color: var(--gold); font-size: 11px; cursor: pointer; white-space: nowrap; }
+    /* Profil */
+    .card { background: var(--dark2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .card-t { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+    .card-d { font-size: 13px; color: var(--muted); margin-bottom: 6px; line-height: 1.5; }
+    .me { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+    .me img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: var(--dark3); border: 1px solid var(--border); }
+    .me .lnk { font-size: 13px; color: var(--gold); cursor: pointer; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    .link-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .link-row:last-child { border-bottom: none; }
+    .link-ic { width: 34px; height: 34px; flex: none; border-radius: 10px; background: var(--dark3); display: flex; align-items: center; justify-content: center; color: var(--gold); }
+    .link-ic svg { width: 18px; height: 18px; }
+    .link-body { flex: 1; min-width: 0; }
+    .link-body .name { font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    .link-body .inp { padding: 10px 12px; font-size: 14px; }
+    .link-body .two { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+    .sw { position: relative; width: 44px; height: 26px; flex: none; }
+    .sw input { opacity: 0; width: 0; height: 0; }
+    .sw span { position: absolute; inset: 0; background: var(--dark3); border: 1px solid var(--border); border-radius: 26px; cursor: pointer; transition: background 0.2s; }
+    .sw span::before { content: ''; position: absolute; width: 20px; height: 20px; left: 2px; top: 2px; background: var(--muted); border-radius: 50%; transition: transform 0.2s, background 0.2s; }
+    .sw input:checked + span { background: rgba(201,168,76,0.25); border-color: var(--gold); }
+    .sw input:checked + span::before { transform: translateX(18px); background: var(--gold); }
+    .file-btn { font-size: 12px; color: var(--gold); cursor: pointer; display: inline-block; margin-top: 6px; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .note.ok { color: var(--green); }
+    .note.ko { color: var(--red); }
+    .save-bar { position: sticky; bottom: 72px; z-index: 5; margin-top: 6px; }
+    .toast { display: none; text-align: center; font-size: 13px; padding: 10px; margin-top: 10px; border-radius: 10px; }
+    .toast.ok { display: block; color: var(--green); background: rgba(76,175,125,0.1); }
+    .toast.ko { display: block; color: var(--red); background: rgba(224,103,90,0.1); }
+    .adv { margin-top: 18px; }
+    .adv .det-body .card { background: var(--dark); }
+    .colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .color { display: flex; align-items: center; gap: 8px; }
+    .color input[type=color] { width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 10px; background: none; padding: 2px; cursor: pointer; flex: none; }
+    .cover-prev { width: 100%; height: 110px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin-top: 10px; display: none; }
+    .cover-prev img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* EMAIL PANEL */
-    .email-panel { display: none; background: var(--dark2); border: 1px solid rgba(201,168,76,0.3); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+    /* Admin */
+    .table-wrap { background: var(--dark2); border: 1px solid var(--border); border-radius: 16px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-weight: 400; color: var(--muted); font-size: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .pill { font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-left: 6px; white-space: nowrap; }
+    .tbtn { background: none; border: none; color: var(--gold); font-size: 12px; cursor: pointer; padding: 0; margin-right: 10px; text-decoration: none; white-space: nowrap; }
 
-    /* LOGOUT BTN */
-    .logout-btn { padding: 7px 14px; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--text-muted); font-family: 'DM Sans', sans-serif; font-size: 11px; cursor: pointer; }
-    .logout-btn:hover { border-color: var(--red); color: var(--red); }
-    .lang-btn { padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; border: 1px solid; }
-
-    @media (max-width: 600px) {
-      .stats-grid, .stats-row { grid-template-columns: repeat(2, 1fr); }
-      .charts-row { grid-template-columns: 1fr; }
-      .bo-grid { grid-template-columns: 1fr; }
+    /* Navigation du bas (téléphone) */
+    .nav { display: none; }
+    @media (max-width: 760px) {
+      .tabs { display: none; }
+      .nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--dark2); border-top: 1px solid var(--border); padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); }
+      .nav-btn { flex: 1; background: none; border: none; color: var(--muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; cursor: pointer; }
+      .nav-btn.on { color: var(--gold); }
+      .grid2 { grid-template-columns: 1fr; }
+      .colors { grid-template-columns: 1fr; }
+      .mini { grid-template-columns: repeat(2, 1fr); }
+      .top-name { display: none; }
+      .link-body .two { grid-template-columns: 1fr; }
+      .c-row { padding: 12px; gap: 10px; }
+      .c-av { width: 36px; height: 36px; font-size: 13px; }
+      .c-acts { gap: 6px; }
+      .act { width: 38px; height: 38px; }
+    }
+    @media (min-width: 761px) {
+      .save-bar { bottom: 14px; }
+      .main { padding-bottom: 60px; }
     }
   </style>
 </head>
 <body>
 
-<!-- LOGIN -->
+<!-- ============ CONNEXION ============ -->
 <div class="login-page" id="loginPage">
   <div class="login-box">
-    <div class="login-logo"><span>Pro</span>Tap</div>
-    <div class="login-sub" id="loginSub">Dashboard Commercial</div>
-    <label class="login-label" id="loginEmailLabel">Adresse email</label>
-    <input type="email" class="login-input" id="loginEmail" placeholder="votre@email.com" onkeydown="if(event.key==='Enter')doLogin()">
-    <label class="login-label" id="loginPasswordLabel">Mot de passe</label>
-    <input type="password" class="login-input" id="loginPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
-    <button class="login-btn" id="loginBtn" onclick="doLogin()">Se connecter</button>
-    <div class="login-error" id="loginError">Identifiants incorrects</div>
+    <div class="logo"><span>Pro</span>Tap</div>
+    <div class="login-sub" data-t="loginSub">Mon espace commercial</div>
+    <label class="lbl" for="loginEmail" data-t="email">Email</label>
+    <input class="inp" type="email" id="loginEmail" autocomplete="username" placeholder="vous@entreprise.com" onkeydown="if(event.key==='Enter')doLogin()">
+    <label class="lbl" for="loginPassword" data-t="password">Mot de passe</label>
+    <input class="inp" type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn-gold" id="loginBtn" onclick="doLogin()" data-t="login">Se connecter</button>
+    <div class="err" id="loginError"></div>
   </div>
 </div>
 
-<!-- APP -->
+<!-- ============ APPLICATION ============ -->
 <div class="app" id="app">
-  <div class="header">
-    <div class="header-logo"><span>Pro</span>Tap</div>
-    <div class="header-right">
-      <button class="lang-btn" id="langFr" onclick="setDashLang('fr')" style="background:rgba(201,168,76,0.15);border-color:var(--gold);color:var(--gold);">🇫🇷</button>
-      <button class="lang-btn" id="langEn" onclick="setDashLang('en')" style="background:transparent;border-color:var(--border);color:var(--text-muted);">🇬🇧</button>
-      <a id="profileLink" href="#" target="_blank" style="padding:7px 14px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--gold);font-size:11px;text-decoration:none;">👁 <span data-i18n="myProfile">Mon profil</span></a>
-      <span class="header-name" id="headerName"></span>
-      <button class="logout-btn" onclick="doLogout()" data-i18n="logout">Déconnexion</button>
+  <div class="top">
+    <div class="top-in">
+      <div class="logo"><span>Pro</span>Tap</div>
+      <div class="tabs">
+        <button class="tab on" data-page="contacts" onclick="go('contacts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-t="tabContacts">Mes contacts</span></button>
+        <button class="tab" data-page="profil" onclick="go('profil')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/></svg><span data-t="tabProfil">Mon profil</span></button>
+        <button class="tab admin-only" data-page="admin" onclick="go('admin')" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span data-t="tabAdmin">Équipe</span></button>
+      </div>
+      <div class="top-right">
+        <button class="lang" id="langFr" onclick="setLang('fr')">FR</button>
+        <button class="lang" id="langEn" onclick="setLang('en')">EN</button>
+        <a class="btn-line" id="viewCard" href="#" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span class="top-name" data-t="viewCard">Voir ma carte</span></a>
+        <button class="icon-btn" onclick="doLogout()" title="Déconnexion" aria-label="Déconnexion"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
+      </div>
     </div>
   </div>
 
-  <div class="tabs">
-    <div class="tab active" onclick="showTab(this,'dashboard')" data-i18n="dashboard">Dashboard</div>
-    <div class="tab" onclick="showTab(this,'backoffice');loadProfil();" data-i18n="backoffice">Back Office</div>
-    <div class="tab" id="adminTab" style="display:none" onclick="showTab(this,'admin')" data-i18n="admin">👑 Admin</div>
-  </div>
+  <div class="main">
 
-  <!-- DASHBOARD PAGE -->
-  <div class="page active" id="page-dashboard">
-    <div class="main">
-      <div class="section-title" data-i18n="scansTitle">SCANS DE LA CARTE</div>
-      <div class="stats-grid">
-        <div class="stat-card"><div class="stat-label"><span data-i18n="totalScans">TOTAL SCANS</span></div><div class="stat-value" id="statTotalScans">—</div><div class="stat-sublabel"><span data-i18n="sinceBeginning">depuis le début</span></div></div>
-        <div class="stat-card"><div class="stat-label"><span data-i18n="today">AUJOURD'HUI</span></div><div class="stat-value" id="statTodayScans">—</div><div class="stat-sublabel"><span data-i18n="scansToday">scans aujourd'hui</span></div></div>
-        <div class="stat-card"><div class="stat-label"><span data-i18n="thisWeek">CETTE SEMAINE</span></div><div class="stat-value" id="statWeekScans">—</div><div class="stat-sublabel"><span data-i18n="last7days">7 derniers jours</span></div></div>
-        <div class="stat-card"><div class="stat-label"><span data-i18n="thisMonth">CE MOIS</span></div><div class="stat-value" id="statMonthScans">—</div><div class="stat-sublabel"><span data-i18n="last30days">30 derniers jours</span></div></div>
+    <!-- ===== MES CONTACTS ===== -->
+    <section class="page on" id="page-contacts">
+      <div class="hello"><span data-t="hello">Bonjour</span> <span id="helloName"></span></div>
+      <div class="stats">
+        <div class="stat"><b id="sScans">—</b><small data-t="statScans">scans</small></div>
+        <div class="stat"><b id="sContacts">—</b><small data-t="statContacts">contacts</small></div>
+        <div class="stat new"><b id="sWeek">—</b><small data-t="statWeek">cette semaine</small></div>
       </div>
 
-      <div class="section-title">PROSPECTS</div>
-      <div class="stats-row">
-        <div class="stat-card" style="grid-column:span 1"><div class="stat-label">TOTAL PROSPECTS</div><div class="stat-value" id="statTotalProspects">—</div><div class="stat-sublabel">depuis le début</div></div>
-        <div class="stat-card"><div class="stat-label">CETTE SEMAINE</div><div class="stat-value" id="statWeekProspects">—</div><div class="stat-sublabel">7 derniers jours</div></div>
-        <div class="stat-card"><div class="stat-label">CE MOIS</div><div class="stat-value" id="statMonthProspects">—</div><div class="stat-sublabel">30 derniers jours</div></div>
+      <div class="h2"><span data-t="myContacts">Mes contacts</span>
+        <button class="btn-line" onclick="loadAll()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span data-t="refresh">Actualiser</span></button>
       </div>
+      <input class="inp search" id="search" type="search" data-tp="searchPh" placeholder="Rechercher un nom, un email…" oninput="renderContacts()">
+      <div class="list" id="contactList"><div class="empty" data-t="loading">Chargement…</div></div>
 
-      <div class="charts-row">
-        <div class="chart-card">
-          <div class="stat-label"><span data-i18n="conversionRate">TAUX DE CONVERSION</span></div>
-          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;" data-i18n="scansToProspects">Scans → Prospects</div>
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div style="flex:1;height:6px;background:var(--dark3);border-radius:3px;overflow:hidden;"><div id="convBar" style="height:100%;background:linear-gradient(135deg,var(--gold),var(--gold-light));border-radius:3px;width:0%;transition:width 0.8s ease;"></div></div>
-            <span id="convRate" style="font-size:18px;font-weight:400;color:var(--gold);">—</span>
+      <details class="more-stats">
+        <summary class="sum"><span data-t="moreStats">Voir mes statistiques détaillées</span><span class="chev">▾</span></summary>
+        <div class="det-body">
+          <div class="mini">
+            <div><b id="mToday">—</b><small data-t="today">scans aujourd'hui</small></div>
+            <div><b id="mWeek">—</b><small data-t="week7">scans 7 jours</small></div>
+            <div><b id="mMonth">—</b><small data-t="month30">scans 30 jours</small></div>
+            <div><b id="mConv">—</b><small data-t="conversion">scans → contacts</small></div>
           </div>
-          <div id="convLoading" style="font-size:12px;color:var(--text-muted);margin-top:8px;" data-i18n="loading">Chargement...</div>
+          <canvas id="chart" height="130"></canvas>
+          <div class="note" data-t="chartLegend">Barres bleues : scans · Barres dorées : contacts (6 derniers mois)</div>
         </div>
-        <div class="chart-card">
-          <div class="stat-label"><span data-i18n="monthlyActivity">ACTIVITE MENSUELLE</span></div>
-          <canvas id="activityChart" height="120"></canvas>
-          <div style="display:flex;gap:16px;margin-top:10px;">
-            <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);"><div style="width:10px;height:10px;border-radius:50%;background:var(--blue);"></div><span data-i18n="scansLabel">Scans</span></div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);"><div style="width:10px;height:10px;border-radius:50%;background:var(--gold);"></div><span data-i18n="prospectsLabel">Prospects</span></div>
+      </details>
+    </section>
+
+    <!-- ===== MON PROFIL ===== -->
+    <section class="page" id="page-profil">
+      <div class="card">
+        <div class="me">
+          <img id="mePhoto" src="" alt="">
+          <div>
+            <div style="font-size:16px;font-weight:400" id="meName"></div>
+            <label class="lnk"><span data-t="changePhoto">Changer la photo</span><input type="file" accept="image/*" style="display:none" onchange="upload(this,'f-photo','image')"></label>
+            <div class="note" id="note-f-photo"></div>
           </div>
         </div>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-card"><div class="stat-label"><span data-i18n="lastProspect">DERNIER PROSPECT</span></div><div class="stat-value" id="statLastProspect" style="font-size:18px;margin-top:8px;">—</div><div class="stat-sublabel"><span data-i18n="dateLastContact">date du dernier contact</span></div></div>
-        <div class="stat-card"><div class="stat-label"><span data-i18n="lastScan">DERNIER SCAN</span></div><div class="stat-value" id="statLastScan" style="font-size:18px;margin-top:8px;">—</div><div class="stat-sublabel"><span data-i18n="dateLastScan">date du dernier scan</span></div></div>
-        <div class="stat-card"><div class="stat-label"><span data-i18n="emailRate">TAUX EMAIL</span></div><div class="stat-value" id="statEmailRate">—</div><div class="stat-sublabel"><span data-i18n="prospectsWithEmail">prospects avec email</span></div></div>
-        <div class="stat-card"><div class="stat-label"><span data-i18n="phoneRate">TAUX TELEPHONE</span></div><div class="stat-value" id="statPhoneRate">—</div><div class="stat-sublabel"><span data-i18n="prospectsWithPhone">prospects avec telephone</span></div></div>
-      </div>
-
-      <!-- PROSPECTS TABLE -->
-      <div class="table-actions">
-        <input type="text" class="search-input" id="searchInput" data-i18n-placeholder="search" placeholder="Rechercher un prospect..." oninput="filterProspects()">
-        <button class="refresh-btn" id="sendEmailBtn" onclick="toggleEmailPanel()" style="display:none;background:rgba(201,168,76,0.1);border-color:var(--gold);color:var(--gold)">✉️ <span data-i18n="sendEmail">Email</span> (<span id="selectedCount">0</span>)</button>
-        <button class="refresh-btn" onclick="loadAll()" data-i18n="refresh">Actualiser</button>
-      </div>
-
-      <div class="email-panel" id="emailPanel">
-        <div style="font-size:11px;font-weight:500;color:var(--gold);margin-bottom:10px;">✉️ <span data-i18n="sendEmailTo">Envoyer un email aux prospects sélectionnés</span></div>
-        <div style="font-size:10px;color:var(--text-muted);margin-bottom:10px;"><span data-i18n="variables">Variables :</span> {nom} {lien_profil} {calendly} {site} {linkedin} {instagram} {whatsapp}</div>
-        <input type="text" id="selEmailSujet" class="search-input" style="width:100%;margin-bottom:8px;" placeholder="Sujet...">
-        <textarea id="selEmailMessage" style="width:100%;padding:12px 14px;background:var(--dark3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:vertical;min-height:100px;" placeholder="Message..."></textarea>
-        <div style="display:flex;gap:10px;margin-top:12px;">
-          <button class="bo-save-btn" onclick="sendSelectedEmails()" data-i18n="send">Envoyer</button>
-          <button class="refresh-btn" onclick="toggleEmailPanel()" data-i18n="cancel">Annuler</button>
+        <input type="hidden" id="f-photo">
+        <div class="grid2">
+          <div><label class="lbl" for="f-nom" data-t="fullName">Nom complet</label><input class="inp" id="f-nom"></div>
+          <div><label class="lbl" for="f-titre" data-t="jobTitle">Poste</label><input class="inp" id="f-titre" data-tp="jobPh" placeholder="Ex. Négociateur · Monaco"></div>
+          <div><label class="lbl" for="f-telephone" data-t="phone">Téléphone</label><input class="inp" id="f-telephone" type="tel"></div>
+          <div><label class="lbl" for="f-email" data-t="email">Email</label><input class="inp" id="f-email" type="email"></div>
         </div>
-        <div id="emailSentMsg" style="display:none;margin-top:10px;padding:10px;background:rgba(76,175,125,0.1);border:1px solid rgba(76,175,125,0.2);border-radius:8px;color:var(--green);font-size:12px;" data-i18n="emailSent">✓ Emails envoyés !</div>
       </div>
 
-      <div class="table-wrap" id="tableWrap"><div class="loading"><span data-i18n="loading">Chargement...</span></div></div>
-    </div>
-  </div>
+      <div class="card">
+        <div class="card-t" data-t="myLinks">Mes liens</div>
+        <div class="card-d" data-t="myLinksDesc">Les boutons activés apparaissent sur ta carte.</div>
+        <div id="linkRows"></div>
+      </div>
 
-  <!-- BACK OFFICE PAGE -->
-  <div class="page" id="page-backoffice">
-    <div class="main">
+      <div class="save-bar">
+        <button class="btn-gold" id="saveBtn" onclick="saveAll()" data-t="save">Enregistrer</button>
+        <div class="toast" id="saveToast"></div>
+      </div>
 
-      <!-- Mon profil -->
-      <div class="bo-section">
-        <div class="bo-section-title">👤 <span data-i18n="myProfil">Mon profil</span></div>
-        <div class="bo-grid">
-          <div class="bo-field"><div class="bo-label" data-i18n="fullName">NOM COMPLET</div><input class="bo-input" id="bo-nom"></div>
-          <div class="bo-field"><div class="bo-label" data-i18n="titlePost">TITRE / POSTE</div><input class="bo-input" id="bo-titre" placeholder="Ex: Commercial · Monaco"></div>
-          <div class="bo-field"><div class="bo-label" data-i18n="telephone">TELEPHONE</div><input class="bo-input" id="bo-telephone" type="tel"></div>
-          <div class="bo-field"><div class="bo-label">EMAIL</div><input class="bo-input" id="bo-email" type="email"></div>
-          <div class="bo-field full">
-            <div class="bo-label" data-i18n="profilePhoto">URL Photo de profil</div>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <input class="bo-input" id="bo-photo" placeholder="https://..." style="flex:1;">
-              <label class="upload-btn-label">📷 <span data-i18n="upload">Uploader</span><input type="file" accept="image/*" onchange="uploadPhoto(this,'bo-photo')" style="display:none;"></label>
+      <details class="adv">
+        <summary class="sum"><span data-t="advanced">Réglages avancés</span><span class="chev">▾</span></summary>
+        <div class="det-body">
+          <div class="card-d" style="margin-bottom:14px" data-t="advancedDesc">À régler une seule fois, en général lors de la création de la carte.</div>
+
+          <div class="card">
+            <div class="card-t" data-t="presentation">Présentation</div>
+            <label class="lbl" for="f-description" data-t="description">Description</label>
+            <textarea class="inp" id="f-description" data-tp="descPh" placeholder="Quelques mots sur ton activité…"></textarea>
+            <label class="lbl" data-t="cover">Photo de couverture</label>
+            <label class="btn-line" style="cursor:pointer"><span data-t="chooseImage">Choisir une image</span><input type="file" accept="image/*" style="display:none" onchange="upload(this,'f-photo_couverture','image')"></label>
+            <input type="hidden" id="f-photo_couverture">
+            <div class="note" id="note-f-photo_couverture"></div>
+            <div class="cover-prev" id="coverPrev"><img id="coverImg" alt=""></div>
+            <div id="coverPosWrap" style="display:none">
+              <label class="lbl" for="f-cover_position" data-t="coverPos">Cadrage de la couverture (haut ↔ bas)</label>
+              <input type="range" id="f-cover_position" min="0" max="100" value="50" style="width:100%;accent-color:var(--gold)" oninput="coverPreview()">
             </div>
-            <div id="upload-progress-bo-photo" style="display:none;font-size:11px;color:var(--text-muted);margin-top:6px;">Envoi en cours...</div>
           </div>
-          <div class="bo-field full">
-            <div class="bo-label" data-i18n="coverPhoto">Photo de couverture</div>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <input class="bo-input" id="bo-photo_couverture" placeholder="https://..." style="flex:1;" oninput="updateCoverPreview()">
-              <label class="upload-btn-label">🖼 <span data-i18n="upload">Uploader</span><input type="file" accept="image/*" onchange="uploadPhoto(this,'bo-photo_couverture');setTimeout(updateCoverPreview,2000)" style="display:none;"></label>
-            </div>
-            <div id="upload-progress-bo-photo_couverture" style="display:none;font-size:11px;color:var(--text-muted);margin-top:6px;">Envoi en cours...</div>
-            <div id="coverPreviewWrap" style="display:none;margin-top:12px;">
-              <div style="width:100%;height:100px;border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-bottom:8px;">
-                <img id="coverPreviewImg" src="" style="width:100%;height:100%;object-fit:cover;object-position:center 50%;">
-              </div>
-              <div class="bo-label" style="margin-bottom:6px;" data-i18n="coverPosition">Position verticale de la photo</div>
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span style="font-size:11px;color:var(--text-muted);" data-i18n="top">Haut</span>
-                <input type="range" id="bo-cover_position" min="0" max="100" value="50" style="flex:1;accent-color:var(--gold);" oninput="updateCoverPosition(this.value)">
-                <span style="font-size:11px;color:var(--text-muted);" data-i18n="bottom">Bas</span>
+
+          <div class="card">
+            <div class="card-t" data-t="company">Entreprise et couleurs</div>
+            <div class="grid2">
+              <div><label class="lbl" for="f-nom_entreprise" data-t="companyName">Nom de l'entreprise</label><input class="inp" id="f-nom_entreprise"></div>
+              <div><label class="lbl" data-t="logo">Logo</label>
+                <label class="btn-line" style="cursor:pointer"><span data-t="chooseImage">Choisir une image</span><input type="file" accept="image/*" style="display:none" onchange="upload(this,'f-logo_url','image')"></label>
+                <input type="hidden" id="f-logo_url"><div class="note" id="note-f-logo_url"></div>
               </div>
             </div>
-          </div>
-          <div class="bo-field"><div class="bo-label" data-i18n="calendly">Lien Calendly</div><input class="bo-input" id="bo-calendly" placeholder="https://calendly.com/..."></div>
-          <div class="bo-field"><div class="bo-label" data-i18n="catalogLink">Lien Catalogue</div><input class="bo-input" id="bo-catalogue_lien" placeholder="https://..."></div>
-          <div class="bo-field"><div class="bo-label" data-i18n="catalogLabel">Label Catalogue</div><input class="bo-input" id="bo-catalogue_label" placeholder="Voir mes projets"></div>
-          <div class="bo-field full"><div class="bo-label" data-i18n="description">Description</div><textarea class="bo-textarea" id="bo-description" placeholder="Décrivez votre activité..."></textarea></div>
-        </div>
-
-        <div class="section-title" style="margin:20px 0 14px" data-i18n="visualIdentity">🎨 Identité visuelle</div>
-        <div class="bo-grid">
-          <div class="bo-field"><div class="bo-label" data-i18n="companyName">Nom de l'entreprise</div><input class="bo-input" id="bo-nom_entreprise"></div>
-          <div class="bo-field">
-            <div class="bo-label" data-i18n="logoUrl">Logo entreprise</div>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <input class="bo-input" id="bo-logo_url" placeholder="https://..." style="flex:1;">
-              <label class="upload-btn-label">🏢 <span data-i18n="upload">Uploader</span><input type="file" accept="image/*" onchange="uploadPhoto(this,'bo-logo_url')" style="display:none;"></label>
+            <label class="lbl" data-t="colors">Couleurs</label>
+            <div class="colors">
+              <div class="color"><input type="color" id="p-couleur_principale" oninput="syncColor('couleur_principale',this.value)"><input class="inp" id="f-couleur_principale" placeholder="#0d1621" oninput="syncPicker('couleur_principale')"></div>
+              <div class="color"><input type="color" id="p-couleur_secondaire" oninput="syncColor('couleur_secondaire',this.value)"><input class="inp" id="f-couleur_secondaire" placeholder="#15202e" oninput="syncPicker('couleur_secondaire')"></div>
+              <div class="color"><input type="color" id="p-couleur_accent" oninput="syncColor('couleur_accent',this.value)"><input class="inp" id="f-couleur_accent" placeholder="#C9A84C" oninput="syncPicker('couleur_accent')"></div>
             </div>
+            <div class="note" data-t="colorsNote">Principale · secondaire · accent</div>
+            <div class="grid2">
+              <div><label class="lbl" for="f-fond" data-t="bg">Fond de la carte</label>
+                <select class="inp" id="f-fond"><option value="Sombre" data-t="dark">Sombre</option><option value="Clair" data-t="light">Clair</option></select></div>
+              <div><label class="lbl" for="f-logo_fond" data-t="logoBg">Logo</label>
+                <select class="inp" id="f-logo_fond"><option value="clair" data-t="logoDark">Logo sombre → pastille blanche</option><option value="sombre" data-t="logoLight">Logo clair → sans pastille</option></select></div>
+              <div><label class="lbl" for="f-watermark_actif" data-t="watermark">Logo en filigrane</label>
+                <select class="inp" id="f-watermark_actif"><option value="oui" data-t="show">Afficher</option><option value="non" data-t="hide">Masquer</option></select></div>
+              <div><label class="lbl" for="f-langue" data-t="cardLang">Langue par défaut</label>
+                <select class="inp" id="f-langue"><option value="fr">Français</option><option value="en">English</option></select></div>
+            </div>
+            <button class="btn-gold" onclick="saveAll()" data-t="save">Enregistrer</button>
           </div>
-          <div class="bo-field">
-            <div class="bo-label" data-i18n="mainColor">Couleur principale</div>
-            <input class="bo-input" id="bo-couleur_principale" placeholder="#0d1621">
-            <input type="color" id="bo-couleur_principale_picker" style="width:36px;height:36px;border:none;cursor:pointer;margin-top:4px;border-radius:6px" onchange="document.getElementById('bo-couleur_principale').value=this.value">
-          </div>
-          <div class="bo-field">
-            <div class="bo-label" data-i18n="secondaryColor">Couleur secondaire</div>
-            <input class="bo-input" id="bo-couleur_secondaire" placeholder="#15202e">
-            <input type="color" id="bo-couleur_secondaire_picker" style="width:36px;height:36px;border:none;cursor:pointer;margin-top:4px;border-radius:6px" onchange="document.getElementById('bo-couleur_secondaire').value=this.value">
-          </div>
-          <div class="bo-field">
-            <div class="bo-label" data-i18n="accentColor">Couleur accent</div>
-            <input class="bo-input" id="bo-couleur_accent" placeholder="#C9A84C">
-            <input type="color" id="bo-couleur_accent_picker" style="width:36px;height:36px;border:none;cursor:pointer;margin-top:4px;border-radius:6px" onchange="document.getElementById('bo-couleur_accent').value=this.value">
-          </div>
-          <div class="bo-field">
-            <div class="bo-label" data-i18n="background">Fond</div>
-            <select class="bo-input" id="bo-fond">
-              <option value="Sombre" data-i18n="dark">Sombre</option>
-              <option value="Clair" data-i18n="light">Clair</option>
-            </select>
-          </div>
-          <div class="bo-field">
-            <div class="bo-label" data-i18n="logoBackground">Logo fond</div>
-            <select class="bo-input" id="bo-logo_fond">
-              <option value="clair" data-i18n="logoBackgroundDark">Mon logo est sombre → pastille blanche</option>
-              <option value="sombre" data-i18n="logoBackgroundLight">Mon logo est clair → pas de pastille</option>
-            </select>
-          </div>
-          <div class="bo-field">
-            <div class="bo-label">Watermark (logo en arrière-plan)</div>
-            <select class="bo-input" id="bo-watermark_actif">
-              <option value="oui">✅ Afficher le watermark</option>
-              <option value="non">❌ Masquer le watermark</option>
-            </select>
-          </div>
-          <div class="bo-field">
-            <div class="bo-label" data-i18n="dashboardLang">Langue du back office</div>
-            <select class="bo-input" id="bo-langue">
-              <option value="fr">🇫🇷 Français</option>
-              <option value="en">🇬🇧 English</option>
-            </select>
-          </div>
-        </div>
-        <button class="bo-save-btn" onclick="saveProfil()" data-i18n="saveProfile">Enregistrer le profil</button>
-        <div class="bo-success" id="successProfil">✓ Profil mis à jour !</div>
-      </div>
 
-      <!-- Réseaux sociaux -->
-      <div class="bo-section">
-        <div class="bo-section-title">🌐 <span data-i18n="socialNetworks">Réseaux sociaux</span></div>
-        <div class="bo-grid">
-          <div class="bo-field"><div class="bo-label">LinkedIn</div><input class="bo-input" id="bo-linkedin" placeholder="https://linkedin.com/in/..."></div>
-          <div class="bo-field"><div class="bo-label">Instagram</div><input class="bo-input" id="bo-instagram" placeholder="https://instagram.com/..."></div>
-          <div class="bo-field"><div class="bo-label">WhatsApp</div><input class="bo-input" id="bo-whatsapp" placeholder="Ton numéro (ex. 06 12 34 56 78) ou lien wa.me"></div>
-          <div class="bo-field"><div class="bo-label">TikTok</div><input class="bo-input" id="bo-tiktok" placeholder="https://tiktok.com/..."></div>
-          <div class="bo-field"><div class="bo-label">YouTube</div><input class="bo-input" id="bo-youtube" placeholder="https://youtube.com/..."></div>
-          <div class="bo-field"><div class="bo-label">Twitter / X</div><input class="bo-input" id="bo-twitter" placeholder="https://twitter.com/..."></div>
-          <div class="bo-field"><div class="bo-label">Autre : nom du bouton</div><input class="bo-input" id="bo-autre_label" placeholder="Ex. Brochure, Catalogue, Nos biens"></div>
-          <div class="bo-field"><div class="bo-label">Autre : lien ou fichier</div><input class="bo-input" id="bo-autre" placeholder="https://... ou uploade un fichier">
-            <label class="upload-btn-label">📎 <span data-i18n="upload">Uploader</span><input type="file" accept="image/*,application/pdf" onchange="uploadFichier(this,'bo-autre')" style="display:none;"></label>
-            <div id="upload-progress-bo-autre" style="display:none;font-size:11px;margin-top:4px;"></div>
+          <div class="card">
+            <div class="card-t" data-t="autoEmail">Email automatique</div>
+            <div class="card-d" data-t="autoEmailDesc">L'email envoyé tout seul à chaque personne qui laisse ses coordonnées.</div>
+            <a class="btn-line" id="emailEditorBtn" href="#" target="_blank" rel="noopener" data-t="editEmail">Modifier l'email automatique</a>
+          </div>
+
+          <div class="card">
+            <div class="card-t" data-t="newsletter">Message à tous mes contacts</div>
+            <div class="card-d" data-t="newsletterDesc">Envoie le même email à tous les contacts qui ont laissé leur adresse.</div>
+            <label class="lbl" for="nlSujet" data-t="subject">Sujet</label><input class="inp" id="nlSujet">
+            <label class="lbl" for="nlMessage" data-t="message">Message</label><textarea class="inp" id="nlMessage"></textarea>
+            <button class="btn-gold" onclick="sendNewsletter()" data-t="sendAll">Envoyer à tous</button>
+            <div class="toast" id="nlToast"></div>
           </div>
         </div>
-        <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
-          <div class="bo-toggle"><input type="checkbox" id="bo-linkedin_actif"><label for="bo-linkedin_actif">LinkedIn actif</label></div>
-          <div class="bo-toggle"><input type="checkbox" id="bo-instagram_actif"><label for="bo-instagram_actif">Instagram actif</label></div>
-          <div class="bo-toggle"><input type="checkbox" id="bo-whatsapp_actif"><label for="bo-whatsapp_actif">WhatsApp actif</label></div>
-          <div class="bo-toggle"><input type="checkbox" id="bo-tiktok_actif"><label for="bo-tiktok_actif">TikTok actif</label></div>
-          <div class="bo-toggle"><input type="checkbox" id="bo-youtube_actif"><label for="bo-youtube_actif">YouTube actif</label></div>
-          <div class="bo-toggle"><input type="checkbox" id="bo-twitter_actif"><label for="bo-twitter_actif">Twitter / X actif</label></div>
-          <div class="bo-toggle"><input type="checkbox" id="bo-autre_actif"><label for="bo-autre_actif">Autre actif</label></div>
-        </div>
-        <button class="bo-save-btn" onclick="saveReseaux()" data-i18n="saveProfile">Enregistrer</button>
-        <div class="bo-success" id="successReseaux">✓ Réseaux mis à jour !</div>
-      </div>
+      </details>
+    </section>
 
-      <!-- Email automatique -->
-      <div class="bo-section">
-        <div class="bo-section-title">📧 <span data-i18n="emailAuto">Email automatique</span></div>
-        <div style="margin-bottom:16px;">
-          <a id="emailEditorBtn" href="#" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;background:rgba(201,168,76,0.1);border:1px solid var(--border);border-radius:10px;color:var(--gold);font-size:12px;text-decoration:none;">✉️ <span data-i18n="editEmailAuto">Modifier l'email automatique</span></a>
-          <p style="font-size:11px;color:var(--text-muted);margin-top:8px;" data-i18n="emailAutoDesc">S'ouvre dans un nouvel onglet.</p>
-        </div>
+    <!-- ===== ÉQUIPE (admin) ===== -->
+    <section class="page" id="page-admin">
+      <div class="h2"><span data-t="team">Mon équipe</span>
+        <span style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn-line" href="https://docs.google.com/forms/d/1bd1wyRGnAS7HmoxWgs5LDosMJK9zM72dKnJGclADZJA/edit" target="_blank" rel="noopener" data-t="addCommercial">+ Ajouter un commercial</a>
+          <button class="btn-line" onclick="loadAdmin()" data-t="refresh">Actualiser</button>
+        </span>
       </div>
-
-      <!-- Newsletter -->
-      <div class="bo-section">
-        <div class="bo-section-title">📨 <span data-i18n="newsletter">Newsletter</span></div>
-        <div class="bo-grid">
-          <div class="bo-field full"><div class="bo-label" data-i18n="newsletterSubject">Sujet</div><input class="bo-input" id="newsletterSujet" placeholder="Sujet de votre newsletter"></div>
-          <div class="bo-field full"><div class="bo-label" data-i18n="newsletterMessage">Message</div><textarea class="bo-textarea" id="newsletterMessage" style="min-height:120px;" placeholder="Votre message..."></textarea></div>
-        </div>
-        <button class="bo-save-btn" onclick="sendNewsletter()" data-i18n="sendNewsletter">Envoyer la newsletter</button>
-        <div class="bo-success" id="successNewsletter">✓ Newsletter envoyée !</div>
+      <div class="stats" id="adminCards"></div>
+      <div class="table-wrap" id="adminTable"><div class="empty" data-t="loading">Chargement…</div></div>
+      <div class="card" id="adminMail" style="display:none;margin-top:14px">
+        <div class="card-t"><span data-t="writeTo">Écrire à</span> <span id="adminMailName"></span></div>
+        <label class="lbl" for="adminSujet" data-t="subject">Sujet</label><input class="inp" id="adminSujet">
+        <label class="lbl" for="adminMessage" data-t="message">Message</label><textarea class="inp" id="adminMessage"></textarea>
+        <div style="display:flex;gap:10px"><button class="btn-gold" onclick="sendAdminMail()" data-t="send">Envoyer</button><button class="btn-line" style="margin-top:20px" onclick="document.getElementById('adminMail').style.display='none'" data-t="cancel">Annuler</button></div>
+        <div class="toast" id="adminToast"></div>
       </div>
-
-    </div>
+    </section>
   </div>
 
-  <!-- ADMIN PAGE -->
-  <div class="page" id="page-admin">
-    <div class="main">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
-        <div class="section-title" data-i18n="globalView">Vue globale</div>
-        <div style="display:flex;gap:10px;">
-          <a id="adminFormLink" href="https://docs.google.com/forms/d/1bd1wyRGnAS7HmoxWgs5LDosMJK9zM72dKnJGclADZJA/edit" target="_blank" style="padding:8px 16px;background:linear-gradient(135deg,var(--gold),var(--gold-light));border-radius:8px;color:var(--dark);font-size:11px;font-weight:500;text-decoration:none;" data-i18n="addCommercial">+ Ajouter un commercial</a>
-          <button onclick="loadAdminStats()" class="refresh-btn" data-i18n="refresh">Actualiser</button>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;" id="adminStatsCards"></div>
-      <div class="bo-section" style="margin-bottom:16px;">
-        <div class="stat-label" style="margin-bottom:12px;" data-i18n="ranking">CLASSEMENT DES COMMERCIAUX</div>
-        <div id="adminRanking"></div>
-      </div>
-      <div class="table-wrap" id="adminTable"><div class="loading"><span data-i18n="loading">Chargement...</span></div></div>
-      <div id="adminEmailPanel" style="display:none;background:var(--dark2);border:1px solid rgba(201,168,76,0.3);border-radius:14px;padding:20px;margin-top:16px;">
-        <div style="font-size:11px;font-weight:500;color:var(--gold);margin-bottom:10px;">✉️ <span data-i18n="sendEmailTo">Envoyer un email à</span> <span id="adminEmailTarget"></span></div>
-        <input type="text" id="adminEmailSujet" class="search-input" style="width:100%;margin-bottom:8px;" placeholder="Sujet...">
-        <textarea id="adminEmailMessage" style="width:100%;padding:12px 14px;background:var(--dark3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:vertical;min-height:80px;" placeholder="Message..."></textarea>
-        <div style="display:flex;gap:10px;margin-top:10px;">
-          <button class="bo-save-btn" onclick="sendAdminEmail()" data-i18n="send">Envoyer</button>
-          <button class="refresh-btn" onclick="document.getElementById('adminEmailPanel').style.display='none'" data-i18n="cancel">Annuler</button>
-        </div>
-        <div id="adminEmailSent" style="display:none;margin-top:8px;padding:8px;background:rgba(76,175,125,0.1);border:1px solid rgba(76,175,125,0.2);border-radius:8px;color:var(--green);font-size:12px;" data-i18n="emailSent">✓ Email envoyé !</div>
-      </div>
-    </div>
-  </div>
+  <nav class="nav">
+    <button class="nav-btn on" data-page="contacts" onclick="go('contacts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-t="navContacts">Contacts</span></button>
+    <button class="nav-btn" data-page="profil" onclick="go('profil')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/></svg><span data-t="navProfil">Mon profil</span></button>
+    <button class="nav-btn admin-only" data-page="admin" onclick="go('admin')" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span data-t="navAdmin">Équipe</span></button>
+  </nav>
+</div>
 
-</div><!-- end app -->
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzSSdtJe_n0mzj9eQhVh9BZJDdxl3Xm6oBhLnwFNGeeoXkdQ53V9PUMilvSGik08WqBDQ/exec';
-var COMMERCIAL_ID = sessionStorage.getItem('protap_id') || 'lilian';
-var TOKEN = sessionStorage.getItem('protap_token') || '';
+var TOKEN = '', MY_ID = '', MY_ROLE = 'commercial';
+var contacts = [], scans = [], profil = null, chart = null, adminTarget = '';
 
-// Ajoute le jeton de session à un appel au serveur
-function api(action, extra) {
-  return SCRIPT_URL + '?action=' + action + '&token=' + encodeURIComponent(TOKEN) + (extra || '');
-}
-// Si le serveur répond "session expirée", on renvoie vers la connexion
-function sessionExpiree(data) {
-  if (data && data.code === 'auth') {
-    doLogout();
-    var err = document.getElementById('loginError');
-    if (err) { err.textContent = 'Session expirée, reconnecte-toi.'; err.classList.add('show'); }
-    return true;
-  }
-  return false;
-}
-// Évite qu'un texte saisi par un prospect soit interprété comme du code
-function esc(v) {
-  return String(v === undefined || v === null ? '' : v)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-var allProspects = [];
-var adminEmailTargetEmail = '';
-var allScans = [];
-var activityChart = null;
-
-// ========== TRANSLATIONS ==========
-var dashLang = localStorage.getItem('protap_lang') || 'fr';
-var dashTranslations = {
+// ---------- Textes FR / EN ----------
+var T = {
   fr: {
-    dashboard:'Dashboard', backoffice:'Back Office', admin:'👑 Admin',
-    myProfile:'Mon profil', logout:'Déconnexion',
-    scansTitle:'SCANS DE LA CARTE', totalScans:'TOTAL SCANS',
-    today:"AUJOURD'HUI", thisWeek:'CETTE SEMAINE', thisMonth:'CE MOIS',
-    sinceBeginning:'depuis le début', scansToday:"scans aujourd'hui",
-    last7days:'7 derniers jours', last30days:'30 derniers jours',
-    prospectsTitle:'PROSPECTS', totalProspects:'TOTAL PROSPECTS',
-    conversionRate:'TAUX DE CONVERSION', scansToProspects:'Scans → Prospects',
-    monthlyActivity:'ACTIVITE MENSUELLE', loading:'Chargement...',
-    lastProspect:'DERNIER PROSPECT', lastScan:'DERNIER SCAN',
-    emailRate:'TAUX EMAIL', phoneRate:'TAUX TELEPHONE',
-    dateLastContact:'date du dernier contact', dateLastScan:'date du dernier scan',
-    prospectsWithEmail:'prospects avec email', prospectsWithPhone:'prospects avec telephone',
-    search:'Rechercher un prospect...', refresh:'Actualiser',
-    sendEmail:'Email', sendEmailTo:'Envoyer un email aux prospects sélectionnés',
-    variables:'Variables :', send:'Envoyer', cancel:'Annuler', emailSent:'✓ Emails envoyés !',
-    myProfil:'Mon profil', fullName:'NOM COMPLET', titlePost:'TITRE / POSTE',
-    telephone:'TELEPHONE', profilePhoto:'Photo de profil', coverPhoto:'Photo de couverture',
-    coverPosition:'Position verticale', top:'Haut', bottom:'Bas',
-    calendly:'Lien Calendly', catalogLink:'Lien Catalogue', catalogLabel:'Label Catalogue',
-    description:'Description', visualIdentity:'🎨 Identité visuelle',
-    companyName:"Nom de l'entreprise", logoUrl:'Logo entreprise',
-    mainColor:'Couleur principale', secondaryColor:'Couleur secondaire', accentColor:'Couleur accent',
-    background:'Fond', dark:'Sombre', light:'Clair',
-    logoBackground:'Logo fond',
-    logoBackgroundDark:'Mon logo est sombre → pastille blanche',
-    logoBackgroundLight:'Mon logo est clair → pas de pastille',
-    dashboardLang:'Langue du back office', saveProfile:'Enregistrer le profil',
-    socialNetworks:'🌐 Réseaux sociaux', emailAuto:'📧 Email automatique',
-    editEmailAuto:"Modifier l'email automatique", emailAutoDesc:"S'ouvre dans un nouvel onglet.",
-    newsletter:'📨 Newsletter', newsletterSubject:'Sujet', newsletterMessage:'Message',
-    sendNewsletter:'Envoyer la newsletter', upload:'Uploader',
-    globalView:'Vue globale', addCommercial:'+ Ajouter un commercial',
-    ranking:'CLASSEMENT DES COMMERCIAUX', scansLabel:'Scans', prospectsLabel:'Prospects',
-    activeCommercials:'Commerciaux', totalScansAdmin:'Total scans', totalProspectsAdmin:'Total prospects'
+    loginSub:'Mon espace commercial', email:'Email', password:'Mot de passe', login:'Se connecter',
+    tabContacts:'Mes contacts', tabProfil:'Mon profil', tabAdmin:'Équipe', navContacts:'Contacts', navProfil:'Mon profil', navAdmin:'Équipe',
+    viewCard:'Voir ma carte', hello:'Bonjour', statScans:'scans', statContacts:'contacts', statWeek:'cette semaine',
+    myContacts:'Mes contacts', refresh:'Actualiser', searchPh:'Rechercher un nom, un email…', loading:'Chargement…',
+    moreStats:'Voir mes statistiques détaillées', today:"scans aujourd'hui", week7:'scans 7 jours', month30:'scans 30 jours', conversion:'scans → contacts',
+    chartLegend:'Barres bleues : scans · Barres dorées : contacts (6 derniers mois)',
+    noContact:"Pas encore de contact.<br>Fais taper ta carte : chaque personne qui laisse ses coordonnées apparaîtra ici.",
+    noResult:'Aucun contact ne correspond à ta recherche.', isNew:'nouveau', todayAt:"Aujourd'hui", yesterdayAt:'Hier',
+    call:'Appeler', mail:'Envoyer un email',
+    changePhoto:'Changer la photo', fullName:'Nom complet', jobTitle:'Poste', jobPh:'Ex. Négociateur · Monaco', phone:'Téléphone',
+    myLinks:'Mes liens', myLinksDesc:'Les boutons activés apparaissent sur ta carte.', save:'Enregistrer',
+    saving:'Enregistrement…', saved:'Modifications enregistrées', saveError:"L'enregistrement n'a pas marché. Vérifie ta connexion et réessaie.", notLoaded:'Ton profil est encore en chargement, réessaie dans un instant.',
+    advanced:'Réglages avancés', advancedDesc:'À régler une seule fois, en général lors de la création de la carte.',
+    presentation:'Présentation', description:'Description', descPh:'Quelques mots sur ton activité…', cover:'Photo de couverture', chooseImage:'Choisir une image', coverPos:'Cadrage de la couverture (haut ↔ bas)',
+    company:'Entreprise et couleurs', companyName:"Nom de l'entreprise", logo:'Logo', colors:'Couleurs', colorsNote:'Principale · secondaire · accent',
+    bg:'Fond de la carte', dark:'Sombre', light:'Clair', logoBg:'Logo', logoDark:'Logo sombre → pastille blanche', logoLight:'Logo clair → sans pastille',
+    watermark:'Logo en filigrane', show:'Afficher', hide:'Masquer', cardLang:'Langue par défaut',
+    autoEmail:'Email automatique', autoEmailDesc:"L'email envoyé tout seul à chaque personne qui laisse ses coordonnées.", editEmail:"Modifier l'email automatique",
+    newsletter:'Message à tous mes contacts', newsletterDesc:'Envoie le même email à tous les contacts qui ont laissé leur adresse.', subject:'Sujet', message:'Message', sendAll:'Envoyer à tous',
+    fillBoth:'Remplis le sujet et le message.', sent:'Message envoyé', team:'Mon équipe', addCommercial:'+ Ajouter un commercial', writeTo:'Écrire à', send:'Envoyer', cancel:'Annuler',
+    uploading:'Envoi en cours…', uploaded:'Fichier ajouté, pense à enregistrer.', uploadError:"L'envoi a échoué. Le fichier fait peut-être plus de 10 Mo.",
+    lnkWhatsapp:'WhatsApp', lnkWhatsappPh:'Ton numéro, ex. 06 12 34 56 78', lnkLinkedin:'LinkedIn', lnkInstagram:'Instagram', lnkCalendly:'Prise de rendez-vous', lnkCalendlyPh:'Lien Calendly ou autre agenda',
+    lnkCatalogue:'Catalogue / site', lnkCatalogueLabel:'Texte du bouton', lnkAutre:'Document à partager', lnkAutreLabel:'Nom du bouton', lnkAutrePh:'Lien ou fichier PDF', addFile:'Ajouter un fichier (PDF ou image)',
+    lnkTiktok:'TikTok', lnkYoutube:'YouTube', lnkTwitter:'X / Twitter', otherNetworks:'Autres réseaux',
+    loginError:'Email ou mot de passe incorrect.', sessionExpired:'Ta session a expiré, reconnecte-toi.',
+    cScans:'scans', cContacts:'contacts', cTeam:'commerciaux', cActive:'actifs cette semaine',
+    thName:'Commercial', thScans:'Scans', thContacts:'Contacts', thLast:'Dernier scan', thActions:'Actions', seeCard:'Carte', write:'Écrire', disable:'Désactiver', enable:'Réactiver',
+    stActive:'actif', stLow:'peu actif', stInactive:'inactif', stNone:'aucun scan', confirmDisable:'Désactiver ce commercial ?', confirmEnable:'Réactiver ce commercial ?'
   },
   en: {
-    dashboard:'Dashboard', backoffice:'Back Office', admin:'👑 Admin',
-    myProfile:'My profile', logout:'Logout',
-    scansTitle:'CARD SCANS', totalScans:'TOTAL SCANS',
-    today:'TODAY', thisWeek:'THIS WEEK', thisMonth:'THIS MONTH',
-    sinceBeginning:'since the beginning', scansToday:'scans today',
-    last7days:'last 7 days', last30days:'last 30 days',
-    prospectsTitle:'PROSPECTS', totalProspects:'TOTAL PROSPECTS',
-    conversionRate:'CONVERSION RATE', scansToProspects:'Scans → Prospects',
-    monthlyActivity:'MONTHLY ACTIVITY', loading:'Loading...',
-    lastProspect:'LAST PROSPECT', lastScan:'LAST SCAN',
-    emailRate:'EMAIL RATE', phoneRate:'PHONE RATE',
-    dateLastContact:'date of last contact', dateLastScan:'date of last scan',
-    prospectsWithEmail:'prospects with email', prospectsWithPhone:'prospects with phone',
-    search:'Search a prospect...', refresh:'Refresh',
-    sendEmail:'Email', sendEmailTo:'Send an email to selected prospects',
-    variables:'Variables:', send:'Send', cancel:'Cancel', emailSent:'✓ Emails sent!',
-    myProfil:'My profile', fullName:'FULL NAME', titlePost:'TITLE / POSITION',
-    telephone:'PHONE', profilePhoto:'Profile photo', coverPhoto:'Cover photo',
-    coverPosition:'Vertical position', top:'Top', bottom:'Bottom',
-    calendly:'Calendly link', catalogLink:'Catalogue link', catalogLabel:'Catalogue label',
-    description:'Description', visualIdentity:'🎨 Visual identity',
-    companyName:'Company name', logoUrl:'Company logo',
-    mainColor:'Main color', secondaryColor:'Secondary color', accentColor:'Accent color',
-    background:'Background', dark:'Dark', light:'Light',
-    logoBackground:'Logo background',
-    logoBackgroundDark:'My logo is dark → white badge',
-    logoBackgroundLight:'My logo is light → no badge',
-    dashboardLang:'Dashboard language', saveProfile:'Save profile',
-    socialNetworks:'🌐 Social networks', emailAuto:'📧 Automatic email',
-    editEmailAuto:'Edit automatic email', emailAutoDesc:'Opens in a new tab.',
-    newsletter:'📨 Newsletter', newsletterSubject:'Subject', newsletterMessage:'Message',
-    sendNewsletter:'Send newsletter', upload:'Upload',
-    globalView:'Global view', addCommercial:'+ Add commercial',
-    ranking:'COMMERCIAL RANKING', scansLabel:'Scans', prospectsLabel:'Prospects',
-    activeCommercials:'Commercials', totalScansAdmin:'Total scans', totalProspectsAdmin:'Total prospects'
+    loginSub:'My sales space', email:'Email', password:'Password', login:'Log in',
+    tabContacts:'My contacts', tabProfil:'My profile', tabAdmin:'Team', navContacts:'Contacts', navProfil:'My profile', navAdmin:'Team',
+    viewCard:'View my card', hello:'Hello', statScans:'scans', statContacts:'contacts', statWeek:'this week',
+    myContacts:'My contacts', refresh:'Refresh', searchPh:'Search a name, an email…', loading:'Loading…',
+    moreStats:'See detailed statistics', today:'scans today', week7:'scans 7 days', month30:'scans 30 days', conversion:'scans → contacts',
+    chartLegend:'Blue bars: scans · Gold bars: contacts (last 6 months)',
+    noContact:'No contacts yet.<br>Let people tap your card: everyone who leaves their details will show up here.',
+    noResult:'No contact matches your search.', isNew:'new', todayAt:'Today', yesterdayAt:'Yesterday',
+    call:'Call', mail:'Send an email',
+    changePhoto:'Change photo', fullName:'Full name', jobTitle:'Job title', jobPh:'E.g. Sales agent · Monaco', phone:'Phone',
+    myLinks:'My links', myLinksDesc:'Buttons switched on appear on your card.', save:'Save',
+    saving:'Saving…', saved:'Changes saved', saveError:"Saving didn't work. Check your connection and try again.", notLoaded:'Your profile is still loading, try again in a moment.',
+    advanced:'Advanced settings', advancedDesc:'Set once, usually when the card is created.',
+    presentation:'Presentation', description:'Description', descPh:'A few words about what you do…', cover:'Cover photo', chooseImage:'Choose an image', coverPos:'Cover framing (top ↔ bottom)',
+    company:'Company and colors', companyName:'Company name', logo:'Logo', colors:'Colors', colorsNote:'Main · secondary · accent',
+    bg:'Card background', dark:'Dark', light:'Light', logoBg:'Logo', logoDark:'Dark logo → white badge', logoLight:'Light logo → no badge',
+    watermark:'Logo watermark', show:'Show', hide:'Hide', cardLang:'Default language',
+    autoEmail:'Automatic email', autoEmailDesc:'The email sent automatically to everyone who leaves their details.', editEmail:'Edit the automatic email',
+    newsletter:'Message to all my contacts', newsletterDesc:'Send the same email to every contact who left an address.', subject:'Subject', message:'Message', sendAll:'Send to all',
+    fillBoth:'Fill in the subject and the message.', sent:'Message sent', team:'My team', addCommercial:'+ Add a salesperson', writeTo:'Write to', send:'Send', cancel:'Cancel',
+    uploading:'Uploading…', uploaded:'File added, remember to save.', uploadError:'Upload failed. The file may be over 10 MB.',
+    lnkWhatsapp:'WhatsApp', lnkWhatsappPh:'Your number, e.g. +33 6 12 34 56 78', lnkLinkedin:'LinkedIn', lnkInstagram:'Instagram', lnkCalendly:'Booking', lnkCalendlyPh:'Calendly or other calendar link',
+    lnkCatalogue:'Catalogue / website', lnkCatalogueLabel:'Button text', lnkAutre:'Document to share', lnkAutreLabel:'Button name', lnkAutrePh:'Link or PDF file', addFile:'Add a file (PDF or image)',
+    lnkTiktok:'TikTok', lnkYoutube:'YouTube', lnkTwitter:'X / Twitter', otherNetworks:'Other networks',
+    loginError:'Wrong email or password.', sessionExpired:'Your session expired, please log in again.',
+    cScans:'scans', cContacts:'contacts', cTeam:'salespeople', cActive:'active this week',
+    thName:'Salesperson', thScans:'Scans', thContacts:'Contacts', thLast:'Last scan', thActions:'Actions', seeCard:'Card', write:'Write', disable:'Disable', enable:'Enable',
+    stActive:'active', stLow:'low activity', stInactive:'inactive', stNone:'no scan', confirmDisable:'Disable this salesperson?', confirmEnable:'Enable this salesperson?'
   }
 };
-
-function dt(key) {
-  return (dashTranslations[dashLang] && dashTranslations[dashLang][key]) || dashTranslations['fr'][key] || key;
+var lang = 'fr';
+try { lang = localStorage.getItem('protap_lang') || 'fr'; } catch (e) {}
+function t(k) { return (T[lang] && T[lang][k]) || T.fr[k] || k; }
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem('protap_lang', l); } catch (e) {}
+  document.documentElement.lang = l;
+  document.getElementById('langFr').classList.toggle('on', l === 'fr');
+  document.getElementById('langEn').classList.toggle('on', l === 'en');
+  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
+  document.querySelectorAll('[data-tp]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-tp')); });
+  buildLinkRows();
+  if (profil) fillForm(profil);
+  renderContacts();
 }
 
-function setDashLang(lang) {
-  dashLang = lang;
-  localStorage.setItem('protap_lang', lang);
-  var frBtn = document.getElementById('langFr');
-  var enBtn = document.getElementById('langEn');
-  if (frBtn) { frBtn.style.background = lang==='fr'?'rgba(201,168,76,0.15)':'transparent'; frBtn.style.borderColor = lang==='fr'?'var(--gold)':'var(--border)'; frBtn.style.color = lang==='fr'?'var(--gold)':'var(--text-muted)'; }
-  if (enBtn) { enBtn.style.background = lang==='en'?'rgba(201,168,76,0.15)':'transparent'; enBtn.style.borderColor = lang==='en'?'var(--gold)':'var(--border)'; enBtn.style.color = lang==='en'?'var(--gold)':'var(--text-muted)'; }
-  var statIds = ['statTotalProspects','statWeekProspects','statMonthProspects','statTotalScans','statTodayScans','statWeekScans','statMonthScans','statLastProspect','statLastScan','statEmailRate','statPhoneRate','convRate'];
-  document.querySelectorAll('[data-i18n]').forEach(function(el) { if (statIds.indexOf(el.id) === -1) el.textContent = dt(el.getAttribute('data-i18n')); });
-  document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el) { el.placeholder = dt(el.getAttribute('data-i18n-placeholder')); });
+// ---------- Outils ----------
+function esc(v) { return String(v === undefined || v === null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function $(id) { return document.getElementById(id); }
+function api(action, extra) { return SCRIPT_URL + '?action=' + action + '&token=' + encodeURIComponent(TOKEN) + (extra || ''); }
+// Appel au script Google avec réponse (JSONP)
+function call(url, cb) {
+  var name = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+  var s = document.createElement('script');
+  var done = false;
+  var timer = setTimeout(function () { if (!done) { done = true; cleanup(); cb(null); } }, 20000);
+  function cleanup() { delete window[name]; if (s.parentNode) s.parentNode.removeChild(s); }
+  window[name] = function (data) { if (done) return; done = true; clearTimeout(timer); cleanup(); if (data && data.code === 'auth') { expired(); return; } cb(data); };
+  s.onerror = function () { if (done) return; done = true; clearTimeout(timer); cleanup(); cb(null); };
+  s.src = url + '&callback=' + name + '&t=' + Date.now();
+  document.body.appendChild(s);
 }
-
-// ========== SESSION ==========
-if (sessionStorage.getItem('protap_auth') === 'true' && !TOKEN) { sessionStorage.clear(); }
-if (sessionStorage.getItem('protap_auth') === 'true' && TOKEN) {
-  COMMERCIAL_ID = sessionStorage.getItem('protap_id') || 'lilian';
-  var savedNom = sessionStorage.getItem('protap_nom') || 'Commercial';
-  var savedRole = sessionStorage.getItem('protap_role') || 'commercial';
-  document.getElementById('loginPage').style.display = 'none';
-  document.getElementById('app').style.display = 'flex';
-  document.getElementById('headerName').textContent = savedNom;
-  var profileLink = document.getElementById('profileLink');
-  if (profileLink) profileLink.href = 'https://protap.fr/?id=' + COMMERCIAL_ID;
-  var emailBtn = document.getElementById('emailEditorBtn');
-  if (emailBtn) emailBtn.href = api('emailEditor');
-  if (savedRole === 'admin') {
-    document.getElementById('adminTab').style.display = 'block';
-    loadAdminStats();
-  }
-  setTimeout(function() { loadAll(); loadProfil(); loadConfig(); }, 100);
+function toast(id, cls, msg) { var el = $(id); el.className = 'toast ' + cls; el.textContent = msg; if (cls === 'ok') setTimeout(function () { el.className = 'toast'; }, 3500); }
+function digits(v) { return String(v || '').replace(/\D/g, ''); }
+function waNumber(v) {
+  var n = digits(v);
+  if (n.indexOf('00') === 0) n = n.slice(2);
+  else if (n.length === 10 && n.charAt(0) === '0') n = '33' + n.slice(1);
+  return n.length >= 8 ? n : '';
 }
+function toDate(v) {
+  if (!v) return null;
+  if (v instanceof Date) return v;
+  var s = String(v);
+  var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  var d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+function daysAgo(d) { return (Date.now() - d.getTime()) / 86400000; }
+function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+function niceDate(v) {
+  var d = toDate(v);
+  if (!d) return '';
+  var loc = lang === 'en' ? 'en-GB' : 'fr-FR';
+  var hasTime = /T\d|:\d\d/.test(String(v));
+  var time = hasTime ? ', ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) : '';
+  var now = new Date(), yest = new Date(); yest.setDate(now.getDate() - 1);
+  if (sameDay(d, now)) return t('todayAt') + time;
+  if (sameDay(d, yest)) return t('yesterdayAt') + time;
+  return d.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+}
+function initials(n) { var p = String(n || '?').trim().split(/\s+/); return ((p[0] || '?').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase(); }
 
-setDashLang(dashLang);
-
-// ========== LOGIN ==========
+// ---------- Connexion ----------
 function doLogin() {
-  var email = document.getElementById('loginEmail').value.trim().toLowerCase();
-  var password = document.getElementById('loginPassword').value;
-  var cbName = 'loginCb_' + Date.now();
-  window[cbName] = function(data) {
-    delete window[cbName];
-    var s = document.getElementById(cbName); if (s) s.remove();
-    if (data.status === 'success') {
-      sessionStorage.setItem('protap_auth', 'true');
-      sessionStorage.setItem('protap_id', data.id);
-      sessionStorage.setItem('protap_nom', data.nom);
-      sessionStorage.setItem('protap_role', data.role || 'commercial');
-      sessionStorage.setItem('protap_token', data.token);
-      TOKEN = data.token;
-      COMMERCIAL_ID = data.id;
-      document.getElementById('loginPage').style.display = 'none';
-      document.getElementById('app').style.display = 'flex';
-      document.getElementById('loginError').classList.remove('show');
-      document.getElementById('headerName').textContent = data.nom;
-      var profileLink = document.getElementById('profileLink');
-      if (profileLink) profileLink.href = 'https://protap.fr/?id=' + data.id;
-      var emailBtn = document.getElementById('emailEditorBtn');
-      if (emailBtn) emailBtn.href = api('emailEditor');
-      if (data.role === 'admin') {
-        document.getElementById('adminTab').style.display = 'block';
-        loadAdminStats();
-      }
-      loadAll(); loadProfil(); loadConfig();
+  var email = $('loginEmail').value.trim().toLowerCase(), pwd = $('loginPassword').value;
+  if (!email || !pwd) { showLoginError(t('loginError')); return; }
+  $('loginBtn').disabled = true;
+  call(SCRIPT_URL + '?action=login&email=' + encodeURIComponent(email) + '&password=' + encodeURIComponent(pwd), function (data) {
+    $('loginBtn').disabled = false;
+    if (data && data.status === 'success') {
+      try {
+        sessionStorage.setItem('protap_auth', 'true'); sessionStorage.setItem('protap_id', data.id);
+        sessionStorage.setItem('protap_nom', data.nom); sessionStorage.setItem('protap_role', data.role || 'commercial');
+        sessionStorage.setItem('protap_token', data.token);
+      } catch (e) {}
+      start(data.token, data.id, data.nom, data.role || 'commercial');
     } else {
-      var errEl = document.getElementById('loginError');
-      if (data.message) errEl.textContent = data.message;
-      errEl.classList.add('show');
-      document.getElementById('loginPassword').value = '';
+      showLoginError((data && data.message && data.message !== 'Identifiants incorrects') ? data.message : t('loginError'));
+      $('loginPassword').value = '';
     }
-  };
-  var script = document.createElement('script');
-  script.id = cbName;
-  script.src = SCRIPT_URL + '?action=login&email=' + encodeURIComponent(email) + '&password=' + encodeURIComponent(password) + '&callback=' + cbName;
-  document.body.appendChild(script);
+  });
+}
+function showLoginError(m) { var e = $('loginError'); e.textContent = m; e.classList.add('show'); }
+function doLogout() { try { sessionStorage.clear(); } catch (e) {} location.reload(); }
+function expired() { try { sessionStorage.clear(); } catch (e) {} $('app').style.display = 'none'; $('loginPage').style.display = 'flex'; showLoginError(t('sessionExpired')); }
+
+function start(token, id, nom, role) {
+  TOKEN = token; MY_ID = id; MY_ROLE = role;
+  $('loginPage').style.display = 'none';
+  $('loginError').classList.remove('show');
+  $('app').style.display = 'block';
+  $('helloName').textContent = String(nom || '').split(' ')[0];
+  $('viewCard').href = 'https://protap.fr/?id=' + encodeURIComponent(id);
+  $('emailEditorBtn').href = api('emailEditor');
+  if (role === 'admin') { document.querySelectorAll('.admin-only').forEach(function (el) { el.style.display = ''; }); loadAdmin(); }
+  loadAll(); loadProfil();
 }
 
-function doLogout() {
-  sessionStorage.clear();
-  TOKEN = '';
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('loginPage').style.display = 'flex';
-  document.getElementById('loginPassword').value = '';
+// ---------- Navigation ----------
+function go(page) {
+  document.querySelectorAll('.page').forEach(function (p) { p.classList.toggle('on', p.id === 'page-' + page); });
+  document.querySelectorAll('[data-page]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-page') === page); });
+  window.scrollTo(0, 0);
 }
 
-// ========== TABS ==========
-function showTab(el, tab) {
-  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
-  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
-  el.classList.add('active');
-  document.getElementById('page-' + tab).classList.add('active');
-}
-
-// ========== LOAD ALL (PROSPECTS + SCANS) ==========
+// ---------- Contacts et scans ----------
 function loadAll() {
-  var cbName = 'getAllCb_' + Date.now();
-  window[cbName] = function(data) {
-    delete window[cbName];
-    var s = document.getElementById(cbName); if (s) s.remove();
-    if (sessionExpiree(data) || data.status !== 'success') return;
-    allProspects = data.data.filter(function(p){ return p.nom && p.nom.toString().trim() !== ''; });
-    renderProspects(allProspects);
-    updateProspectStats(allProspects);
-    renderChart(allScans, allProspects);
-  };
-  var script = document.createElement('script');
-  script.id = cbName;
-  script.src = api('get', '&callback=' + cbName) + '&t=' + Date.now();
-  document.body.appendChild(script);
-
-  var cbScans = 'getScansCb_' + Date.now();
-  window[cbScans] = function(data) {
-    delete window[cbScans];
-    var s = document.getElementById(cbScans); if (s) s.remove();
-    if (sessionExpiree(data) || data.status !== 'success') return;
-    allScans = data.data;
-    updateScanStats(allScans);
-    renderChart(allScans, allProspects);
-  };
-  var scriptScans = document.createElement('script');
-  scriptScans.id = cbScans;
-  scriptScans.src = api('getScans', '&callback=' + cbScans) + '&t=' + Date.now();
-  document.body.appendChild(scriptScans);
-}
-
-function parseDate(str) {
-  if (!str) return null;
-  var s = str.toString().split('T')[0]; // Remove time part if ISO
-  var parts = s.split('/');
-  if (parts.length === 3) return new Date(parts[2], parts[1]-1, parts[0]);
-  var parts2 = s.split('-');
-  if (parts2.length === 3) return new Date(parts2[0], parts2[1]-1, parts2[2]);
-  return new Date(str);
-}
-
-function updateScanStats(scans) {
-  var now = new Date();
-  var todayStr = now.toLocaleDateString('fr-FR'); // format DD/MM/YYYY
-  var today = 0, week = 0, month = 0, last = '';
-  scans.forEach(function(s) {
-    var d = parseDate(s.date);
-    if (!d) return;
-    var diff = (now - d) / (1000*60*60*24);
-    // Today — compare date strings directly
-    if (s.date && s.date.toString().split('T')[0].split('/').reverse().join('-') === now.toISOString().split('T')[0]) today++;
-    else if (s.date && s.date.toString() === todayStr) today++;
-    if (diff <= 7) week++;
-    if (diff <= 30) month++;
-    last = s.date;
+  call(api('get'), function (data) {
+    if (!data || data.status !== 'success') { $('contactList').innerHTML = '<div class="empty">' + esc(t('saveError')) + '</div>'; return; }
+    contacts = data.data.filter(function (p) { return p.nom && String(p.nom).trim() !== ''; }).reverse();
+    renderContacts(); renderStats();
   });
-  document.getElementById('statTotalScans').textContent = scans.length;
-  document.getElementById('statTodayScans').textContent = today;
-  document.getElementById('statWeekScans').textContent = week;
-  document.getElementById('statMonthScans').textContent = month;
-  if (last) {
-    var d = new Date(last);
-    if (!isNaN(d)) {
-      document.getElementById('statLastScan').textContent = d.toLocaleDateString('fr-FR');
-    } else {
-      document.getElementById('statLastScan').textContent = last;
-    }
-  } else {
-    document.getElementById('statLastScan').textContent = '—';
-  }
-}
-
-function updateProspectStats(prospects) {
-  // Force affichage immédiat
-  document.getElementById('statTotalProspects').textContent = '...';
-  var now = new Date();
-  var week = 0, month = 0, emailCount = 0, phoneCount = 0, last = '';
-  prospects.forEach(function(p) {
-    var d = parseDate(p.date);
-    if (d) {
-      var diff = (now - d) / (1000*60*60*24);
-      if (diff <= 7) week++;
-      if (diff <= 30) month++;
-    }
-    if (p.email && p.email.indexOf('@') !== -1) emailCount++;
-    if (p.telephone && p.telephone.toString().replace(/\D/g,'').length > 5) phoneCount++;
-    last = p.date;
-  });
-  var realProspects = prospects.filter(function(p){ return p.nom && p.nom.toString().trim() !== ''; });
-  document.getElementById('statTotalProspects').textContent = realProspects.length;
-  document.getElementById('statWeekProspects').textContent = week;
-  document.getElementById('statMonthProspects').textContent = month;
-  var lastDateStr = last ? new Date(last).toLocaleDateString('fr-FR') : '—';
-  document.getElementById('statLastProspect').textContent = lastDateStr;
-  var totalScans = allScans.length;
-  var taux = totalScans > 0 ? Math.round(prospects.length/totalScans*100) : 0;
-  document.getElementById('convRate').textContent = taux + '%';
-  document.getElementById('convBar').style.width = Math.min(taux, 100) + '%';
-  document.getElementById('convLoading').style.display = 'none';
-  document.getElementById('statEmailRate').textContent = prospects.length > 0 ? Math.round(emailCount/prospects.length*100) + '%' : '0%';
-  document.getElementById('statPhoneRate').textContent = prospects.length > 0 ? Math.round(phoneCount/prospects.length*100) + '%' : '0%';
-}
-
-function renderChart(scans, prospects) {
-  var months = [];
-  var now = new Date();
-  for (var i = 5; i >= 0; i--) {
-    var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    months.push({ label: d.toLocaleDateString('fr-FR', {month:'short', year:'2-digit'}), month: d.getMonth(), year: d.getFullYear(), scans: 0, prospects: 0 });
-  }
-  scans.forEach(function(s) {
-    var d = parseDate(s.date);
-    if (!d) return;
-    months.forEach(function(m) { if (d.getMonth()===m.month && d.getFullYear()===m.year) m.scans++; });
-  });
-  prospects.forEach(function(p) {
-    var d = parseDate(p.date);
-    if (!d) return;
-    months.forEach(function(m) { if (d.getMonth()===m.month && d.getFullYear()===m.year) m.prospects++; });
-  });
-  var ctx = document.getElementById('activityChart').getContext('2d');
-  if (activityChart) activityChart.destroy();
-  activityChart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: months.map(function(m){return m.label;}),
-      datasets: [
-        { label: 'Scans', data: months.map(function(m){return m.scans;}), backgroundColor: 'rgba(74,158,202,0.6)', borderRadius: 4 },
-        { label: 'Prospects', data: months.map(function(m){return m.prospects;}), backgroundColor: 'rgba(201,168,76,0.6)', borderRadius: 4 }
-      ]
-    },
-    options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#8A8478', font: { size: 10 } } }, y: { grid: { color: 'rgba(201,168,76,0.06)' }, ticks: { color: '#8A8478', font: { size: 10 } } } } }
+  call(api('getScans'), function (data) {
+    if (!data || data.status !== 'success') return;
+    scans = data.data; renderStats();
   });
 }
-
-// ========== PROSPECTS TABLE ==========
-function renderProspects(prospects) {
-  var rows = prospects.map(function(p) {
-    var now = new Date();
-    var d = parseDate(p.date);
-    var isNew = d && (now - d) / (1000*60*60*24) <= 7;
-    var dateStr = p.date ? p.date.toString().split('T')[0] : '—';
-    return '<tr><td><input type="checkbox" class="prospect-check" data-nom="'+esc(p.nom)+'" data-email="'+esc(p.email)+'" onchange="updateEmailBtn()" style="accent-color:var(--gold)"></td><td>'+(esc(p.nom)||'—')+(isNew?'<span class="badge-new">Nouveau</span>':'')+'</td><td>'+(esc(p.telephone)||'—')+'</td><td>'+(esc(p.email)||'—')+'</td><td>'+esc(dateStr)+'</td></tr>';
+function renderStats() {
+  var week = contacts.filter(function (c) { var d = toDate(c.date); return d && daysAgo(d) <= 7; }).length;
+  $('sScans').textContent = scans.length; $('sContacts').textContent = contacts.length; $('sWeek').textContent = '+' + week;
+  var now = new Date(), today = 0, w = 0, m = 0;
+  scans.forEach(function (s) { var d = toDate(s.date); if (!d) return; if (sameDay(d, now)) today++; if (daysAgo(d) <= 7) w++; if (daysAgo(d) <= 30) m++; });
+  $('mToday').textContent = today; $('mWeek').textContent = w; $('mMonth').textContent = m;
+  $('mConv').textContent = scans.length ? Math.round(contacts.length / scans.length * 100) + '%' : '—';
+  renderChart();
+}
+function renderContacts() {
+  var box = $('contactList');
+  if (!box || !TOKEN) return;
+  var q = ($('search').value || '').toLowerCase().trim();
+  var list = contacts.filter(function (c) { return !q || [c.nom, c.email, c.telephone].join(' ').toLowerCase().indexOf(q) !== -1; });
+  if (!contacts.length) { box.innerHTML = '<div class="empty">' + t('noContact') + '</div>'; return; }
+  if (!list.length) { box.innerHTML = '<div class="empty">' + esc(t('noResult')) + '</div>'; return; }
+  box.innerHTML = list.map(function (c) {
+    var d = toDate(c.date), isNew = d && daysAgo(d) <= 7;
+    var tel = digits(c.telephone), wa = waNumber(c.telephone), mail = String(c.email || '').indexOf('@') > 0 ? String(c.email).trim() : '';
+    var meta = [niceDate(c.date), mail || (tel ? String(c.telephone).replace(/^'/, '') : '')].filter(Boolean).join(' · ');
+    return '<div class="c-row"><div class="c-av">' + esc(initials(c.nom)) + '</div>' +
+      '<div class="c-info"><div class="c-name">' + esc(c.nom) + '</div><div class="c-meta">' + (isNew ? '<span class="badge">' + esc(t('isNew')) + '</span>' : '') + esc(meta) + '</div></div>' +
+      '<div class="c-acts">' +
+        '<a class="act' + (tel ? '' : ' off') + '" href="tel:' + esc(wa ? '+' + wa : tel) + '" title="' + esc(t('call')) + '" aria-label="' + esc(t('call')) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>' +
+        '<a class="act wa' + (wa ? '' : ' off') + '" href="' + (wa ? 'https://wa.me/' + wa : '#') + '" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88a9.88 9.88 0 0 1 9.88 9.89c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41"/></svg></a>' +
+        '<a class="act' + (mail ? '' : ' off') + '" href="' + (mail ? 'mailto:' + esc(mail) : '#') + '" title="' + esc(t('mail')) + '" aria-label="' + esc(t('mail')) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></a>' +
+      '</div></div>';
   }).join('');
-  document.getElementById('tableWrap').innerHTML = '<table class="table"><thead><tr><th style="width:32px"><input type="checkbox" onchange="toggleSelectAll(this)" style="accent-color:var(--gold)"></th><th>Nom</th><th>Téléphone</th><th>Email</th><th>Date</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
-
-function filterProspects() {
-  var q = document.getElementById('searchInput').value.toLowerCase();
-  var filtered = allProspects.filter(function(p) {
-    return (p.nom||'').toLowerCase().includes(q) || (p.email||'').toLowerCase().includes(q) || String(p.telephone||'').includes(q);
+function renderChart() {
+  if (typeof Chart === 'undefined' || !$('chart')) return;
+  var now = new Date(), months = [];
+  for (var i = 5; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ label: d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { month: 'short' }), m: d.getMonth(), y: d.getFullYear(), s: 0, p: 0 }); }
+  function add(list, key) { list.forEach(function (x) { var d = toDate(x.date); if (!d) return; months.forEach(function (mo) { if (d.getMonth() === mo.m && d.getFullYear() === mo.y) mo[key]++; }); }); }
+  add(scans, 's'); add(contacts, 'p');
+  if (chart) chart.destroy();
+  chart = new Chart($('chart').getContext('2d'), {
+    type: 'bar',
+    data: { labels: months.map(function (m) { return m.label; }), datasets: [
+      { label: 'Scans', data: months.map(function (m) { return m.s; }), backgroundColor: 'rgba(74,158,202,0.65)', borderRadius: 4 },
+      { label: 'Contacts', data: months.map(function (m) { return m.p; }), backgroundColor: 'rgba(201,168,76,0.75)', borderRadius: 4 } ] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#8A8478' } }, y: { beginAtZero: true, grid: { color: 'rgba(201,168,76,0.08)' }, ticks: { color: '#8A8478', precision: 0 } } } }
   });
-  renderProspects(filtered);
 }
 
-function toggleSelectAll(cb) {
-  document.querySelectorAll('.prospect-check').forEach(function(c){ c.checked = cb.checked; });
-  updateEmailBtn();
+// ---------- Profil ----------
+var LINKS = [
+  { key: 'whatsapp', label: 'lnkWhatsapp', ph: 'lnkWhatsappPh', toggle: true, icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88a9.88 9.88 0 0 1 9.88 9.89c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41"/></svg>' },
+  { key: 'linkedin', label: 'lnkLinkedin', ph: '', toggle: true, icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>' },
+  { key: 'instagram', label: 'lnkInstagram', ph: '', toggle: true, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>' },
+  { key: 'calendly', label: 'lnkCalendly', ph: 'lnkCalendlyPh', toggle: false, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>' },
+  { key: 'catalogue_lien', label: 'lnkCatalogue', ph: '', labelKey: 'catalogue_label', labelPh: 'lnkCatalogueLabel', toggle: false, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' },
+  { key: 'autre', label: 'lnkAutre', ph: 'lnkAutrePh', labelKey: 'autre_label', labelPh: 'lnkAutreLabel', toggle: true, file: true, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>' },
+  { key: 'tiktok', label: 'lnkTiktok', ph: '', toggle: true, extra: true, icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3 0 .59.04.88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>' },
+  { key: 'youtube', label: 'lnkYoutube', ph: '', toggle: true, extra: true, icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>' },
+  { key: 'twitter', label: 'lnkTwitter', ph: '', toggle: true, extra: true, icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93zm-1.29 19.5h2.04L6.48 3.24H4.3l13.31 17.41z"/></svg>' }
+];
+function linkRow(l) {
+  var inputs = l.labelKey
+    ? '<div class="two"><input class="inp" id="f-' + l.labelKey + '" placeholder="' + esc(t(l.labelPh)) + '"><input class="inp" id="f-' + l.key + '" placeholder="' + esc(l.ph ? t(l.ph) : 'https://…') + '"></div>'
+    : '<input class="inp" id="f-' + l.key + '" placeholder="' + esc(l.ph ? t(l.ph) : 'https://…') + '">';
+  if (l.file) inputs += '<label class="file-btn">+ ' + esc(t('addFile')) + '<input type="file" accept="image/*,application/pdf" style="display:none" onchange="upload(this,\'f-' + l.key + '\',\'auto\')"></label><div class="note" id="note-f-' + l.key + '"></div>';
+  return '<div class="link-row"><div class="link-ic">' + l.icon + '</div><div class="link-body"><div class="name">' + esc(t(l.label)) + '</div>' + inputs + '</div>' +
+    (l.toggle ? '<label class="sw" title="On / off"><input type="checkbox" id="f-' + l.key + '_actif"><span></span></label>' : '') + '</div>';
 }
-
-function updateEmailBtn() {
-  var checked = document.querySelectorAll('.prospect-check:checked');
-  var btn = document.getElementById('sendEmailBtn');
-  var count = document.getElementById('selectedCount');
-  if (checked.length > 0) { btn.style.display = 'block'; count.textContent = checked.length; }
-  else { btn.style.display = 'none'; document.getElementById('emailPanel').style.display = 'none'; }
+// Un réseau secondaire déjà activé remonte dans la liste principale
+function enAvant(l) { return !l.extra || (profil && profil[l.key + '_actif'] === 'oui' && String(profil[l.key] || '').trim() !== ''); }
+function buildLinkRows() {
+  var main = LINKS.filter(enAvant).map(linkRow).join('');
+  var rest = LINKS.filter(function (l) { return !enAvant(l); });
+  $('linkRows').innerHTML = main + (rest.length ? '<details style="margin-top:10px"><summary class="file-btn" style="font-size:13px">' + esc(t('otherNetworks')) + ' ▾</summary>' + rest.map(linkRow).join('') + '</details>' : '');
 }
+var TEXT_FIELDS = ['nom','titre','telephone','email','photo','photo_couverture','cover_position','description','nom_entreprise','logo_url','couleur_principale','couleur_secondaire','couleur_accent','fond','logo_fond','watermark_actif','langue','whatsapp','linkedin','instagram','tiktok','youtube','twitter','calendly','catalogue_lien','catalogue_label','autre','autre_label'];
+var TOGGLES = ['whatsapp','linkedin','instagram','tiktok','youtube','twitter','autre'];
 
-function toggleEmailPanel() {
-  var panel = document.getElementById('emailPanel');
-  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-}
-
-function sendSelectedEmails() {
-  var checked = document.querySelectorAll('.prospect-check:checked');
-  var sujet = document.getElementById('selEmailSujet').value.trim();
-  var message = document.getElementById('selEmailMessage').value.trim();
-  if (!sujet || !message) { alert('Remplissez le sujet et le message.'); return; }
-  var lienProfil = 'https://protap.fr/?id=' + COMMERCIAL_ID;
-  var calendlyVal = document.getElementById('bo-calendly') ? document.getElementById('bo-calendly').value || '' : '';
-  var siteVal = document.getElementById('bo-catalogue_lien') ? document.getElementById('bo-catalogue_lien').value || '' : '';
-  var linkedinVal = document.getElementById('bo-linkedin') ? document.getElementById('bo-linkedin').value || '' : '';
-  var instagramVal = document.getElementById('bo-instagram') ? document.getElementById('bo-instagram').value || '' : '';
-  var whatsappVal = document.getElementById('bo-whatsapp') ? document.getElementById('bo-whatsapp').value || '' : '';
-  checked.forEach(function(c) {
-    var email = c.getAttribute('data-email');
-    var nom = c.getAttribute('data-nom');
-    if (email && email.indexOf('@') !== -1) {
-      var msg = message.replace(/{nom}/g,nom).replace(/{lien_profil}/g,lienProfil).replace(/{calendly}/g,calendlyVal).replace(/{site}/g,siteVal).replace(/{linkedin}/g,linkedinVal).replace(/{instagram}/g,instagramVal).replace(/{whatsapp}/g,whatsappVal);
-      fetch(api('sendEmail', '&email=' + encodeURIComponent(email) + '&sujet=' + encodeURIComponent(sujet) + '&message=' + encodeURIComponent(msg)));
-    }
-  });
-  document.getElementById('emailSentMsg').style.display = 'block';
-  setTimeout(function(){ document.getElementById('emailSentMsg').style.display='none'; document.getElementById('emailPanel').style.display='none'; }, 3000);
-}
-
-// ========== LOAD PROFIL ==========
 function loadProfil() {
-  var cbName = 'profilCb_' + Date.now();
-  window[cbName] = function(data) {
-    delete window[cbName];
-    var s = document.getElementById(cbName); if (s) s.remove();
-    if (sessionExpiree(data) || data.status !== 'success') return;
-    var p = data.data;
-    var fields = ['nom','titre','telephone','email','photo','photo_couverture','cover_position','langue','watermark_actif','calendly','catalogue_lien','catalogue_label','description','nom_entreprise','logo_url','couleur_principale','couleur_secondaire','couleur_accent','linkedin','instagram','whatsapp','tiktok','youtube','twitter','autre','autre_label'];
-    fields.forEach(function(f) {
-      var el = document.getElementById('bo-'+f);
-      if (el && p[f] !== undefined) el.value = p[f];
-    });
-    var toggles = ['linkedin','instagram','whatsapp','tiktok','youtube','twitter','autre'];
-    toggles.forEach(function(f){ var el=document.getElementById('bo-'+f+'_actif'); if(el) el.checked=(p[f+'_actif']==='oui'); });
-    if (p['fond']) { var fondEl = document.getElementById('bo-fond'); if(fondEl) fondEl.value = p['fond']; }
-    if (p['logo_fond']) { var logoFondEl = document.getElementById('bo-logo_fond'); if(logoFondEl) logoFondEl.value = p['logo_fond']; }
-    if (p['langue']) { var langueEl = document.getElementById('bo-langue'); if(langueEl) langueEl.value = p['langue']; }
-    if (p['watermark_actif']) { var wmEl = document.getElementById('bo-watermark_actif'); if(wmEl) wmEl.value = p['watermark_actif']; }
-    if (p['cover_position'] !== undefined) { var coverSlider = document.getElementById('bo-cover_position'); if(coverSlider) coverSlider.value = p['cover_position']; }
-    ['couleur_principale','couleur_secondaire','couleur_accent'].forEach(function(c){
-      var input = document.getElementById('bo-'+c);
-      var picker = document.getElementById('bo-'+c+'_picker');
-      if(input && picker && input.value && input.value.startsWith('#')) picker.value = input.value;
-    });
-    setTimeout(updateCoverPreview, 100);
-  };
-  var script = document.createElement('script');
-  script.id = cbName;
-  script.src = SCRIPT_URL + '?action=getProfil&id=' + COMMERCIAL_ID + '&callback=' + cbName + '&t=' + Date.now();
-  document.body.appendChild(script);
-}
-
-// ========== SAVE PROFIL ==========
-function saveProfil() {
-  var params = ['nom','titre','telephone','email','photo','photo_couverture','cover_position','langue','watermark_actif','calendly','catalogue_lien','catalogue_label','description','nom_entreprise','logo_url','couleur_principale','couleur_secondaire','couleur_accent'];
-  var url = api('saveProfil');
-  params.forEach(function(f){ var el=document.getElementById('bo-'+f); if(el) url+='&'+f+'='+encodeURIComponent(el.value); });
-  var fondEl = document.getElementById('bo-fond'); if(fondEl) url+='&fond='+encodeURIComponent(fondEl.value);
-  var logoFondEl = document.getElementById('bo-logo_fond'); if(logoFondEl) url+='&logo_fond='+encodeURIComponent(logoFondEl.value);
-  var langueEl = document.getElementById('bo-langue'); if(langueEl) url+='&langue='+encodeURIComponent(langueEl.value);
-  var wmEl = document.getElementById('bo-watermark_actif'); if(wmEl) url+='&watermark_actif='+encodeURIComponent(wmEl.value);
-  var img = new Image(); img.src = url;
-  var s = document.getElementById('successProfil');
-  s.classList.add('show');
-  setTimeout(function(){ s.classList.remove('show'); }, 3000);
-}
-
-// ========== SAVE RESEAUX ==========
-function saveReseaux() {
-  var url = api('saveProfil');
-  ['linkedin','instagram','whatsapp','tiktok','youtube','twitter'].forEach(function(f){
-    var el = document.getElementById('bo-'+f); if(el) url+='&'+f+'='+encodeURIComponent(el.value);
-    var toggle = document.getElementById('bo-'+f+'_actif'); if(toggle) url+='&'+f+'_actif='+(toggle.checked?'oui':'non');
+  call(SCRIPT_URL + '?action=getProfil&id=' + encodeURIComponent(MY_ID), function (data) {
+    if (!data || data.status !== 'success') return;
+    profil = data.data || {};
+    buildLinkRows();
+    fillForm(profil);
   });
-  var autreEl = document.getElementById('bo-autre'); if (autreEl) url += '&autre=' + encodeURIComponent(autreEl.value);
-  var autreLabelEl = document.getElementById('bo-autre_label'); if (autreLabelEl) url += '&autre_label=' + encodeURIComponent(autreLabelEl.value);
-  var autreToggle = document.getElementById('bo-autre_actif'); if (autreToggle) url += '&autre_actif=' + (autreToggle.checked ? 'oui' : 'non');
-  var img = new Image(); img.src = url;
-  var s = document.getElementById('successReseaux');
-  s.classList.add('show');
-  setTimeout(function(){ s.classList.remove('show'); }, 3000);
 }
-
-// ========== LOAD CONFIG ==========
-function loadConfig() {
-  var cbName = 'configCb_' + Date.now();
-  window[cbName] = function(data) {
-    delete window[cbName];
-    var s = document.getElementById(cbName); if (s) s.remove();
-  };
-  var script = document.createElement('script');
-  script.id = cbName;
-  script.src = api('getConfig', '&callback=' + cbName) + '&t=' + Date.now();
-  document.body.appendChild(script);
+function fillForm(p) {
+  TEXT_FIELDS.forEach(function (f) { var el = $('f-' + f); if (el && p[f] !== undefined && p[f] !== null) el.value = String(p[f]).replace(/^'/, ''); });
+  TOGGLES.forEach(function (f) { var el = $('f-' + f + '_actif'); if (el) el.checked = p[f + '_actif'] === 'oui'; });
+  ['couleur_principale','couleur_secondaire','couleur_accent'].forEach(syncPicker);
+  $('meName').textContent = p.nom || '';
+  $('mePhoto').src = p.photo || 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#1c2b3a"/><text x="32" y="38" font-family="sans-serif" font-size="20" fill="#C9A84C" text-anchor="middle">' + esc(initials(p.nom)) + '</text></svg>');
+  coverPreview();
 }
-
-// ========== NEWSLETTER ==========
+function syncColor(k, v) { $('f-' + k).value = v; }
+function syncPicker(k) { var v = $('f-' + k).value.trim(); if (/^#[0-9a-fA-F]{6}$/.test(v)) $('p-' + k).value = v; }
+function coverPreview() {
+  var url = $('f-photo_couverture').value.trim();
+  $('coverPrev').style.display = url ? 'block' : 'none';
+  $('coverPosWrap').style.display = url ? 'block' : 'none';
+  if (url) { $('coverImg').src = url; $('coverImg').style.objectPosition = 'center ' + ($('f-cover_position').value || 50) + '%'; }
+}
+function saveAll() {
+  if (!profil) { toast('saveToast', 'ko', t('notLoaded')); return; }
+  var extra = '';
+  TEXT_FIELDS.forEach(function (f) { var el = $('f-' + f); if (el) extra += '&' + f + '=' + encodeURIComponent(el.value.trim()); });
+  TOGGLES.forEach(function (f) { var el = $('f-' + f + '_actif'); if (el) extra += '&' + f + '_actif=' + (el.checked ? 'oui' : 'non'); });
+  var btn = $('saveBtn'); btn.disabled = true; btn.textContent = t('saving');
+  call(api('saveProfil', extra), function (data) {
+    btn.disabled = false; btn.textContent = t('save');
+    if (data && data.status === 'success') {
+      toast('saveToast', 'ok', '✓ ' + t('saved'));
+      loadProfil();
+    } else toast('saveToast', 'ko', t('saveError'));
+  });
+}
+function upload(input, target, kind) {
+  var file = input.files[0]; if (!file) return;
+  var note = $('note-' + target);
+  if (note) { note.className = 'note'; note.textContent = t('uploading'); }
+  var fd = new FormData(); fd.append('file', file); fd.append('upload_preset', 'protap_upload');
+  fetch('https://api.cloudinary.com/v1_1/dm1tevzqt/' + (kind === 'auto' ? 'auto' : 'image') + '/upload', { method: 'POST', body: fd })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.secure_url) throw new Error('upload');
+      $(target).value = d.secure_url;
+      if (target === 'f-photo') $('mePhoto').src = d.secure_url;
+      if (target === 'f-photo_couverture') coverPreview();
+      if (target === 'f-autre' && $('f-autre_actif')) $('f-autre_actif').checked = true;
+      if (note) { note.className = 'note ok'; note.textContent = '✓ ' + t('uploaded'); }
+    })
+    .catch(function () { if (note) { note.className = 'note ko'; note.textContent = t('uploadError'); } });
+  input.value = '';
+}
 function sendNewsletter() {
-  var sujet = document.getElementById('newsletterSujet').value.trim();
-  var message = document.getElementById('newsletterMessage').value.trim();
-  if (!sujet || !message) { alert('Remplissez le sujet et le message.'); return; }
-  var img = new Image();
-  img.src = api('newsletter', '&sujet=') + encodeURIComponent(sujet) + '&message=' + encodeURIComponent(message);
-  var s = document.getElementById('successNewsletter');
-  s.classList.add('show');
-  setTimeout(function(){ s.classList.remove('show'); }, 3000);
+  var s = $('nlSujet').value.trim(), m = $('nlMessage').value.trim();
+  if (!s || !m) { toast('nlToast', 'ko', t('fillBoth')); return; }
+  call(api('newsletter', '&sujet=' + encodeURIComponent(s) + '&message=' + encodeURIComponent(m)), function (data) {
+    if (data && data.status === 'success') { toast('nlToast', 'ok', '✓ ' + t('sent') + (data.sent !== undefined ? ' (' + data.sent + ')' : '')); $('nlSujet').value = ''; $('nlMessage').value = ''; }
+    else toast('nlToast', 'ko', t('saveError'));
+  });
 }
 
-// ========== COVER PREVIEW ==========
-function updateCoverPreview() {
-  var url = document.getElementById('bo-photo_couverture') ? document.getElementById('bo-photo_couverture').value : '';
-  var wrap = document.getElementById('coverPreviewWrap');
-  var img = document.getElementById('coverPreviewImg');
-  if (url && url.trim() && wrap && img) {
-    wrap.style.display = 'block';
-    img.src = url;
-    var pos = document.getElementById('bo-cover_position') ? document.getElementById('bo-cover_position').value : 50;
-    img.style.objectPosition = 'center ' + pos + '%';
-  } else if (wrap) { wrap.style.display = 'none'; }
-}
-
-function updateCoverPosition(val) {
-  var img = document.getElementById('coverPreviewImg');
-  if (img) img.style.objectPosition = 'center ' + val + '%';
-}
-
-// ========== UPLOAD CLOUDINARY ==========
-function uploadPhoto(input, targetId) {
-  var file = input.files[0];
-  if (!file) return;
-  var progressId = 'upload-progress-' + targetId;
-  var progressEl = document.getElementById(progressId) || document.getElementById('upload-progress-bo-photo_couverture');
-  if (progressEl) { progressEl.style.display = 'block'; progressEl.textContent = 'Envoi en cours...'; progressEl.style.color = 'var(--text-muted)'; }
-  var formData = new FormData();
-  formData.append('file', file);
-  formData.append('upload_preset', 'protap_upload');
-  fetch('https://api.cloudinary.com/v1_1/dm1tevzqt/image/upload', { method: 'POST', body: formData })
-    .then(function(r){ return r.json(); })
-    .then(function(data) {
-      if (data.secure_url) {
-        var el = document.getElementById(targetId);
-        if (el) el.value = data.secure_url;
-        if (progressEl) { progressEl.textContent = '✓ Photo uploadée !'; progressEl.style.color = 'var(--green)'; }
-        setTimeout(function(){ if(progressEl) progressEl.style.display='none'; updateCoverPreview(); }, 2000);
-      } else {
-        if (progressEl) { progressEl.textContent = '✗ Erreur upload'; progressEl.style.color = 'var(--red)'; }
-      }
-    })
-    .catch(function() { if (progressEl) { progressEl.textContent = '✗ Erreur réseau'; progressEl.style.color = 'var(--red)'; } });
-}
-
-// Upload d'un fichier (PDF ou image) pour le bouton « Autre »
-function uploadFichier(input, targetId) {
-  var file = input.files[0];
-  if (!file) return;
-  var progressEl = document.getElementById('upload-progress-' + targetId);
-  if (progressEl) { progressEl.style.display = 'block'; progressEl.textContent = 'Envoi en cours...'; progressEl.style.color = 'var(--text-muted)'; }
-  var formData = new FormData();
-  formData.append('file', file);
-  formData.append('upload_preset', 'protap_upload');
-  fetch('https://api.cloudinary.com/v1_1/dm1tevzqt/auto/upload', { method: 'POST', body: formData })
-    .then(function(r){ return r.json(); })
-    .then(function(data) {
-      if (data.secure_url) {
-        var el = document.getElementById(targetId);
-        if (el) el.value = data.secure_url;
-        if (progressEl) { progressEl.textContent = '✓ Fichier uploadé ! Pense à enregistrer.'; progressEl.style.color = 'var(--green)'; }
-      } else if (progressEl) { progressEl.textContent = '✗ Erreur upload'; progressEl.style.color = 'var(--red)'; }
-    })
-    .catch(function() { if (progressEl) { progressEl.textContent = '✗ Erreur réseau'; progressEl.style.color = 'var(--red)'; } });
-}
-
-// ========== ADMIN ==========
-function loadAdminStats() {
-  var cbName = 'adminCb_' + Date.now();
-  window[cbName] = function(data) {
-    delete window[cbName];
-    var s = document.getElementById(cbName); if (s) s.remove();
-    if (sessionExpiree(data) || data.status !== 'success') return;
-    var commerciaux = data.data;
-    var totalScans = commerciaux.reduce(function(a,c){return a+c.scans;},0);
-    var totalProspects = commerciaux.reduce(function(a,c){return a+c.prospects;},0);
-    var actifs = commerciaux.filter(function(c){return c.scans>0;}).length;
-    document.getElementById('adminStatsCards').innerHTML =
-      '<div class="stat-card"><div class="stat-label" data-i18n="activeCommercials">Commerciaux</div><div class="stat-value" style="color:var(--blue)">'+commerciaux.length+'</div><div class="stat-sublabel">'+actifs+' actifs</div></div>'+
-      '<div class="stat-card"><div class="stat-label" data-i18n="totalScansAdmin">Total scans</div><div class="stat-value">'+totalScans+'</div></div>'+
-      '<div class="stat-card"><div class="stat-label" data-i18n="totalProspectsAdmin">Total prospects</div><div class="stat-value">'+totalProspects+'</div></div>';
-    var sorted = commerciaux.slice().sort(function(a,b){return b.scans-a.scans;});
-    var rankHtml = sorted.map(function(c,i){
-      var pct = totalScans>0?Math.round(c.scans/totalScans*100):0;
-      var medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.';
-      return '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;"><span style="font-size:14px;width:24px;text-align:center;">'+medal+'</span><span style="font-size:13px;color:var(--text);min-width:140px;">'+esc(c.nom)+'</span><div style="flex:1;height:6px;background:var(--dark3);border-radius:3px;overflow:hidden;"><div style="height:100%;width:'+pct+'%;background:linear-gradient(135deg,var(--gold),var(--gold-light));border-radius:3px;"></div></div><span style="font-size:12px;color:var(--text-muted);min-width:60px;text-align:right;">'+c.scans+' scans</span></div>';
+// ---------- Équipe (admin) ----------
+function loadAdmin() {
+  call(api('getAdminStats'), function (data) {
+    if (!data || data.status !== 'success') return;
+    var list = data.data, sc = 0, pr = 0, act = 0, now = new Date();
+    list.forEach(function (c) { sc += c.scans; pr += c.prospects; var d = toDate(c.dernierScan); if (d && daysAgo(d) <= 7) act++; });
+    $('adminCards').innerHTML = '<div class="stat"><b>' + list.length + '</b><small>' + esc(t('cTeam')) + ' · ' + act + ' ' + esc(t('cActive')) + '</small></div><div class="stat"><b>' + sc + '</b><small>' + esc(t('cScans')) + '</small></div><div class="stat"><b>' + pr + '</b><small>' + esc(t('cContacts')) + '</small></div>';
+    var rows = list.map(function (c) {
+      var d = toDate(c.dernierScan), st;
+      if (!d) st = ['stNone', 'rgba(138,132,120,0.15)', '#8A8478'];
+      else if (daysAgo(d) <= 7) st = ['stActive', 'rgba(76,175,125,0.12)', '#4CAF7D'];
+      else if (daysAgo(d) <= 30) st = ['stLow', 'rgba(232,201,122,0.12)', '#E8C97A'];
+      else st = ['stInactive', 'rgba(224,103,90,0.12)', '#E0675A'];
+      var off = c.statut === 'inactif';
+      return '<tr><td>' + esc(c.nom) + '<span class="pill" style="background:' + st[1] + ';color:' + st[2] + '">' + esc(t(st[0])) + '</span></td><td>' + c.scans + '</td><td>' + c.prospects + '</td><td>' + esc(d ? niceDate(c.dernierScan) : '—') + '</td>' +
+        '<td><a class="tbtn" href="https://protap.fr/?id=' + encodeURIComponent(c.id) + '" target="_blank" rel="noopener">' + esc(t('seeCard')) + '</a>' +
+        '<button class="tbtn" data-email="' + esc(c.email) + '" data-nom="' + esc(c.nom) + '" onclick="openAdminMail(this)">' + esc(t('write')) + '</button>' +
+        '<button class="tbtn" style="color:' + (off ? 'var(--green)' : 'var(--red)') + '" data-id="' + esc(c.id) + '" data-statut="' + (off ? 'inactif' : 'actif') + '" onclick="toggleCommercial(this)">' + esc(t(off ? 'enable' : 'disable')) + '</button></td></tr>';
     }).join('');
-    document.getElementById('adminRanking').innerHTML = rankHtml || '<div style="color:var(--text-muted);font-size:13px;">Aucune donnée</div>';
-    var now = new Date();
-    var rows = commerciaux.map(function(c){
-      var taux = c.scans>0?Math.round(c.prospects/c.scans*100):0;
-      var activityBadge = '';
-      if (c.dernierScan) {
-        var lastDate = new Date(c.dernierScan);
-        var diffDays = Math.floor((now-lastDate)/(1000*60*60*24));
-        if (diffDays<=7) activityBadge='<span style="font-size:9px;color:#4CAF7D;background:rgba(76,175,125,0.1);border:1px solid rgba(76,175,125,0.2);padding:2px 8px;border-radius:100px;margin-left:6px;">🟢 Actif</span>';
-        else if (diffDays<=30) activityBadge='<span style="font-size:9px;color:#E8C97A;background:rgba(232,201,122,0.1);border:1px solid rgba(232,201,122,0.2);padding:2px 8px;border-radius:100px;margin-left:6px;">🟡 Peu actif</span>';
-        else activityBadge='<span style="font-size:9px;color:#C0392B;background:rgba(192,57,43,0.1);border:1px solid rgba(192,57,43,0.2);padding:2px 8px;border-radius:100px;margin-left:6px;">🔴 Inactif</span>';
-      } else { activityBadge='<span style="font-size:9px;color:var(--text-muted);background:rgba(138,132,120,0.1);border:1px solid rgba(138,132,120,0.2);padding:2px 8px;border-radius:100px;margin-left:6px;">⚪ Aucun scan</span>'; }
-      return '<tr><td>'+esc(c.nom)+activityBadge+'</td><td>'+esc(c.email)+'</td><td>'+c.scans+'</td><td>'+c.prospects+'</td><td>'+taux+'%</td><td>'+(c.dernierScan?new Date(c.dernierScan).toLocaleDateString('fr-FR'):'—')+'</td><td style="display:flex;gap:6px;flex-wrap:wrap;"><a href="https://protap.fr/?id='+encodeURIComponent(c.id)+'" target="_blank" style="color:var(--gold);font-size:11px;white-space:nowrap;">👁 Profil</a><button onclick="openAdminEmail(this)" data-email="'+esc(c.email)+'" data-nom="'+esc(c.nom)+'" style="background:none;border:none;color:var(--gold);font-size:11px;cursor:pointer;padding:0;">✉️ Email</button><button onclick="toggleCommercial(this)" data-id="'+esc(c.id)+'" data-statut="'+(c.statut||'actif')+'" style="background:none;border:none;color:'+(c.statut==='inactif'?'var(--green)':'var(--red)')+';font-size:11px;cursor:pointer;padding:0;">'+(c.statut==='inactif'?'✓ Réactiver':'⊘ Désactiver')+'</button></td></tr>';
-    }).join('');
-    document.getElementById('adminTable').innerHTML='<table class="table"><thead><tr><th>Nom</th><th>Email</th><th>Scans</th><th>Prospects</th><th>Conversion</th><th>Dernier scan</th><th>Actions</th></tr></thead><tbody>'+rows+'</tbody></table>';
-  };
-  var script = document.createElement('script');
-  script.id = cbName;
-  script.src = api('getAdminStats', '&callback=' + cbName) + '&t=' + Date.now();
-  document.body.appendChild(script);
+    $('adminTable').innerHTML = '<table><thead><tr><th>' + esc(t('thName')) + '</th><th>' + esc(t('thScans')) + '</th><th>' + esc(t('thContacts')) + '</th><th>' + esc(t('thLast')) + '</th><th>' + esc(t('thActions')) + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  });
 }
-
-function openAdminEmail(btn) {
-  var email = btn.getAttribute('data-email');
-  var nom = btn.getAttribute('data-nom');
-  adminEmailTargetEmail = email;
-  document.getElementById('adminEmailTarget').textContent = nom;
-  document.getElementById('adminEmailPanel').style.display = 'block';
-  document.getElementById('adminEmailSujet').value = '';
-  document.getElementById('adminEmailMessage').value = '';
-  document.getElementById('adminEmailSent').style.display = 'none';
+function openAdminMail(btn) { adminTarget = btn.getAttribute('data-email'); $('adminMailName').textContent = btn.getAttribute('data-nom'); $('adminSujet').value = ''; $('adminMessage').value = ''; $('adminMail').style.display = 'block'; $('adminMail').scrollIntoView({ behavior: 'smooth' }); }
+function sendAdminMail() {
+  var s = $('adminSujet').value.trim(), m = $('adminMessage').value.trim();
+  if (!s || !m) { toast('adminToast', 'ko', t('fillBoth')); return; }
+  call(api('sendEmail', '&email=' + encodeURIComponent(adminTarget) + '&sujet=' + encodeURIComponent(s) + '&message=' + encodeURIComponent(m)), function (data) {
+    if (data && data.status === 'success') { toast('adminToast', 'ok', '✓ ' + t('sent')); setTimeout(function () { $('adminMail').style.display = 'none'; }, 1500); }
+    else toast('adminToast', 'ko', t('saveError'));
+  });
 }
-
-function sendAdminEmail() {
-  var sujet = document.getElementById('adminEmailSujet').value.trim();
-  var message = document.getElementById('adminEmailMessage').value.trim();
-  if (!sujet || !message) { alert('Remplissez le sujet et le message.'); return; }
-  fetch(api('sendEmail', '&email=' + encodeURIComponent(adminEmailTargetEmail) + '&sujet=' + encodeURIComponent(sujet) + '&message=' + encodeURIComponent(message)));
-  document.getElementById('adminEmailSent').style.display = 'block';
-  setTimeout(function(){ document.getElementById('adminEmailPanel').style.display='none'; }, 2000);
-}
-
 function toggleCommercial(btn) {
-  var id = btn.getAttribute('data-id');
-  var statut = btn.getAttribute('data-statut');
-  var newStatut = statut === 'inactif' ? 'actif' : 'inactif';
-  var msg = newStatut === 'inactif' ? 'Désactiver ce commercial ?' : 'Réactiver ce commercial ?';
-  if (!confirm(msg)) return;
-  var img = new Image();
-  img.src = api('toggleCommercial', '&id=' + encodeURIComponent(id) + '&statut=' + newStatut);
-  setTimeout(function(){ loadAdminStats(); }, 1000);
+  var next = btn.getAttribute('data-statut') === 'inactif' ? 'actif' : 'inactif';
+  if (!confirm(t(next === 'inactif' ? 'confirmDisable' : 'confirmEnable'))) return;
+  call(api('toggleCommercial', '&id=' + encodeURIComponent(btn.getAttribute('data-id')) + '&statut=' + next), function () { loadAdmin(); });
 }
+
+// ---------- Démarrage ----------
+buildLinkRows();
+setLang(lang);
+(function () {
+  var tok = '', id = '', nom = '', role = 'commercial';
+  try { tok = sessionStorage.getItem('protap_token') || ''; id = sessionStorage.getItem('protap_id') || ''; nom = sessionStorage.getItem('protap_nom') || ''; role = sessionStorage.getItem('protap_role') || 'commercial'; } catch (e) {}
+  if (tok && id) start(tok, id, nom, role);
+})();
 </script>
 </body>
 </html>
