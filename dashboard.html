@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ProTap — Mon espace</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" href="/favicon.png">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ProTap">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#15202e">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -491,7 +498,9 @@ function doLogin() {
   call(SCRIPT_URL + '?action=login&email=' + encodeURIComponent(email) + '&password=' + encodeURIComponent(pwd), function (data) {
     $('loginBtn').disabled = false;
     if (data && data.status === 'success') {
+      try { localStorage.setItem('protap_email', email); } catch (e) {}
       try {
+        localStorage.setItem('protap_session', JSON.stringify({ token: data.token, id: data.id, nom: data.nom, role: data.role || 'commercial' }));
         sessionStorage.setItem('protap_auth', 'true'); sessionStorage.setItem('protap_id', data.id);
         sessionStorage.setItem('protap_nom', data.nom); sessionStorage.setItem('protap_role', data.role || 'commercial');
         sessionStorage.setItem('protap_token', data.token);
@@ -504,8 +513,8 @@ function doLogin() {
   });
 }
 function showLoginError(m) { var e = $('loginError'); e.textContent = m; e.classList.add('show'); }
-function doLogout() { try { sessionStorage.clear(); } catch (e) {} location.reload(); }
-function expired() { try { sessionStorage.clear(); } catch (e) {} $('app').style.display = 'none'; $('loginPage').style.display = 'flex'; showLoginError(t('sessionExpired')); }
+function doLogout() { try { sessionStorage.clear(); localStorage.removeItem('protap_session'); } catch (e) {} location.reload(); }
+function expired() { try { sessionStorage.clear(); localStorage.removeItem('protap_session'); } catch (e) {} $('app').style.display = 'none'; $('loginPage').style.display = 'flex'; showLoginError(t('sessionExpired')); }
 
 function start(token, id, nom, role) {
   TOKEN = token; MY_ID = id; MY_ROLE = role;
@@ -721,6 +730,8 @@ setLang(lang);
 (function () {
   var tok = '', id = '', nom = '', role = 'commercial';
   try { tok = sessionStorage.getItem('protap_token') || ''; id = sessionStorage.getItem('protap_id') || ''; nom = sessionStorage.getItem('protap_nom') || ''; role = sessionStorage.getItem('protap_role') || 'commercial'; } catch (e) {}
+  if (!tok) { try { var m = JSON.parse(localStorage.getItem('protap_session') || 'null'); if (m && m.token) { tok = m.token; id = m.id; nom = m.nom; role = m.role; } } catch (e) {} }
+  try { var em = localStorage.getItem('protap_email'); if (em) $('loginEmail').value = em; } catch (e) {}
   if (tok && id) start(tok, id, nom, role);
 })();
 </script>
