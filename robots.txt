@@ -3,6 +3,7 @@ Disallow: /dashboard.html
 Disallow: /dashboard-v2.html
 Disallow: /dashboard-ancien.html
 Disallow: /espace/
+Disallow: /demo/
 Allow: /
 
 Sitemap: https://protap.fr/sitemap.xml
