@@ -3,7 +3,8 @@
 <head>
   <script>
     // Sans identifiant de carte, on renvoie vers la page d'accueil
-    if (!new URLSearchParams(location.search).get('id')) location.replace('/');
+    var _q = new URLSearchParams(location.search);
+    if (!_q.get('id') && _q.get('preview') !== '1') location.replace('/');
   </script>
   <meta name="robots" content="noindex">
   <meta charset="UTF-8">
@@ -234,7 +235,9 @@ var profil = {};
 var scanImg = new Image();
 var urlParams = new URLSearchParams(window.location.search);
 var commercialId = encodeURIComponent(urlParams.get('id') || '');
-scanImg.src = SCRIPT_URL + '?action=scan&page=profil&id=' + commercialId + '&t=' + Date.now();
+// Mode aperçu (configurateur du site) : rien n'est enregistré, le profil arrive de la page parente
+var PREVIEW = urlParams.get('preview') === '1';
+if (!PREVIEW) scanImg.src = SCRIPT_URL + '?action=scan&page=profil&id=' + commercialId + '&t=' + Date.now();
 
 // Icones réseaux sociaux
 var socialIcons = {
@@ -251,7 +254,7 @@ var socialLabels = { linkedin:'LinkedIn', instagram:'Instagram', whatsapp:'Whats
 
 // Charger le profil
 var cbName = 'profilLoad_' + Date.now();
-window[cbName] = function(data) {
+function renderProfil(data) {
   if (data.status !== 'success') {
     document.getElementById('profileNom').textContent = 'Profil introuvable';
     var fw = document.querySelector('.form-wrap'); if (fw) fw.style.display = 'none';
@@ -307,15 +310,25 @@ window[cbName] = function(data) {
 
   // Mettre à jour le titre de la page
   document.title = (profil.nom || '') + ' — ProTap';
-
-  delete window[cbName];
-  var s = document.getElementById(cbName);
-  if (s) s.remove();
-};
-var script = document.createElement('script');
-script.id = cbName;
-script.src = SCRIPT_URL + '?action=getProfil&id=' + commercialId + '&callback=' + cbName + '&t=' + Date.now();
-document.body.appendChild(script);
+}
+if (PREVIEW) {
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'protap-preview') return;
+    renderProfil({ status: 'success', data: e.data.profil || {} });
+  });
+  if (window.parent !== window) window.parent.postMessage({ type: 'protap-preview-ready' }, location.origin);
+} else {
+  window[cbName] = function (data) {
+    renderProfil(data);
+    delete window[cbName];
+    var s = document.getElementById(cbName);
+    if (s) s.remove();
+  };
+  var script = document.createElement('script');
+  script.id = cbName;
+  script.src = SCRIPT_URL + '?action=getProfil&id=' + commercialId + '&callback=' + cbName + '&t=' + Date.now();
+  document.body.appendChild(script);
+}
 
 // WhatsApp : accepte un lien (wa.me, whatsapp.com) ou un simple numéro (06..., +33..., +377..., 0033...)
 function lienWhatsapp(val) {
@@ -335,6 +348,8 @@ function formatPhone(tel) {
   return tel;
 }
 
+function escHtml(v) { return String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
 function applyTheme(profil) {
   var isClair = profil.fond === 'Clair';
   var couleurPrincipale = profil.couleur_principale || '#0d1621';
@@ -353,6 +368,8 @@ function applyTheme(profil) {
     root.style.setProperty('--border', 'rgba(' + hexToRgb(couleurPrincipale) + ',0.18)');
     document.body.style.background = 'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(' + hexToRgb(couleurPrincipale) + ',0.12) 0%, transparent 70%), #eef2f6';
   } else {
+    root.style.removeProperty('--text');
+    root.style.removeProperty('--text-muted');
     root.style.setProperty('--dark', couleurPrincipale);
     root.style.setProperty('--dark2', couleurSecondaire);
     document.body.style.background = 'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201,168,76,0.10) 0%, transparent 70%), ' + couleurPrincipale;
@@ -368,12 +385,14 @@ function applyTheme(profil) {
     var logoFond = profil.logo_fond || 'sombre';
     var needsBg = !isClair && logoFond === 'clair';
     var bgStyle = needsBg ? 'background:rgba(255,255,255,0.92);padding:6px 12px;border-radius:8px;' : '';
-    logoWrap.innerHTML = '<div style="display:inline-flex;align-items:center;justify-content:center;' + bgStyle + '"><img src="' + logoUrl + '" style="height:60px;max-width:180px;object-fit:contain;" alt="' + nomEntreprise + '"></div>';
+    logoWrap.innerHTML = '<div style="display:inline-flex;align-items:center;justify-content:center;' + bgStyle + '"><img src="' + escHtml(logoUrl) + '" style="height:60px;max-width:180px;object-fit:contain;" alt="' + escHtml(nomEntreprise) + '"></div>';
   } else if (nomEntreprise && logoWrap) {
     var parts = nomEntreprise.split(' ');
     var first = parts[0] || '';
     var rest = parts.slice(1).join(' ');
-    logoWrap.innerHTML = '<span class="logo-text"><span>' + first + '</span>' + (rest ? ' ' + rest : '') + '</span><span class="logo-badge">NFC</span>';
+    logoWrap.innerHTML = '<span class="logo-text"><span>' + escHtml(first) + '</span>' + (rest ? ' ' + escHtml(rest) : '') + '</span><span class="logo-badge">NFC</span>';
+  } else if (logoWrap && PREVIEW) {
+    logoWrap.innerHTML = '';
   }
 
   // Footer
@@ -493,6 +512,7 @@ function submitForm() {
   var phone = document.getElementById('prospectPhone').value.trim();
   var email = document.getElementById('prospectEmail').value.trim();
   if (!name && !phone && !email) { document.getElementById('prospectName').focus(); return; }
+  if (PREVIEW) { document.getElementById('prospectForm').style.display = 'none'; document.getElementById('successMsg').classList.add('show'); return; }
   var commercial = profil.nom || 'Commercial';
   var url = SCRIPT_URL
     + '?nom=' + encodeURIComponent(name)

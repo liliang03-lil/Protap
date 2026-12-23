@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Créez votre carte ProTap — aperçu en direct</title>
+<meta name="description" content="Personnalisez votre carte de visite NFC ProTap aux couleurs de votre agence et voyez votre profil en direct. Carte de démonstration offerte, Monaco et Côte d'Azur.">
+<link rel="canonical" href="https://protap.fr/creer.html">
+<meta property="og:title" content="Créez votre carte ProTap">
+<meta property="og:description" content="Votre logo, vos couleurs, votre profil : voyez votre carte de visite NFC prendre forme en direct.">
+<meta property="og:image" content="https://protap.fr/protap-motion-poster.jpg">
+<meta name="theme-color" content="#0b1019">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b1019;--bg2:#111826;--card:#131b29;--card2:#172133;--line:rgba(255,255,255,.08);--line-gold:rgba(212,175,85,.3);--gold:#D4AF55;--gold2:#E8C97A;--text:#ECEAE4;--muted:#9097A3;--green:#4CAF7D;--red:#E06C6C}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 80% -5%,rgba(212,175,85,.16),transparent 70%),radial-gradient(ellipse 50% 40% at -10% 100%,rgba(59,91,219,.14),transparent 70%)}
+  a{color:inherit;text-decoration:none}
+  button,input{font-family:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px;position:relative}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:24px;letter-spacing:-.02em}
+  .logo span{color:var(--gold)}
+  .nav{border-bottom:1px solid var(--line);background:rgba(11,16,25,.8);backdrop-filter:blur(12px);position:sticky;top:0;z-index:20}
+  .nav .wrap{height:68px;display:flex;align-items:center;justify-content:space-between}
+  .back{font-size:14px;color:var(--muted)}
+  .back:hover{color:var(--gold2)}
+  .eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:500}
+  h1{font-family:'Syne',sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;font-size:clamp(32px,4.4vw,52px);margin:14px 0 12px}
+  .lead{color:var(--muted);font-size:17px;max-width:620px}
+  .hero{padding:44px 0 28px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:start;padding-bottom:80px}
+  .panel{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:22px;padding:26px}
+  .step{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--gold2);letter-spacing:.08em;text-transform:uppercase;margin:6px 0 14px}
+  .step b{width:24px;height:24px;border-radius:50%;background:rgba(212,175,85,.14);border:1px solid var(--line-gold);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold2);font-weight:600}
+  .sep{height:1px;background:var(--line);margin:22px 0}
+  label.l{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+  .inp{width:100%;padding:13px 14px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);color:var(--text);font-size:15px;outline:none;transition:border-color .2s}
+  .inp:focus{border-color:var(--gold)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .up{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px dashed rgba(255,255,255,.18);border-radius:12px;cursor:pointer;font-size:14px;color:var(--muted);transition:border-color .2s}
+  .up:hover{border-color:var(--gold)}
+  .up img{width:40px;height:40px;object-fit:contain;border-radius:8px;background:rgba(255,255,255,.06);display:none}
+  .up input{display:none}
+  .note{font-size:12px;color:var(--muted);margin-top:6px;min-height:16px}
+  .swatches{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .sw{width:36px;height:36px;border-radius:50%;border:2px solid transparent;outline:1px solid rgba(255,255,255,.15);cursor:pointer;padding:0;transition:transform .15s}
+  .sw:hover{transform:scale(1.08)}
+  .sw[aria-pressed=true]{border-color:var(--bg);outline:2px solid var(--text)}
+  .custom{position:relative;width:36px;height:36px;border-radius:50%;overflow:hidden;outline:1px dashed rgba(255,255,255,.35);cursor:pointer}
+  .custom input{position:absolute;inset:-8px;width:52px;height:52px;border:none;cursor:pointer;opacity:0}
+  .custom span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);pointer-events:none}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{padding:11px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;font-size:14px}
+  .seg button[aria-pressed=true]{border-color:var(--gold);background:rgba(212,175,85,.1);color:var(--gold2)}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border-radius:999px;border:none;font-weight:600;font-size:16px;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#141008;margin-top:20px;transition:filter .2s,transform .15s}
+  .btn:hover{filter:brightness(1.06)}
+  .btn:active{transform:scale(.98)}
+  .err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
+  .ok{display:none;text-align:center;padding:26px 10px}
+  .ok h3{font-family:'Syne',sans-serif;font-size:24px;margin:10px 0 8px}
+  .ok p{color:var(--muted)}
+  .sent .form-step{display:none}
+  .sent .ok{display:block}
+  /* Aperçu */
+  .preview{position:sticky;top:92px;display:flex;flex-direction:column;align-items:center;gap:22px}
+  .stage{display:flex;gap:26px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .cardx{perspective:1200px}
+  .card{width:300px;height:189px;border-radius:14px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 26px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06);transform:rotate(-4deg);transition:background .35s,box-shadow .35s}
+  .card .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.08) 45%,transparent 60%);pointer-events:none}
+  .card .nfc{position:absolute;right:16px;top:14px;width:16px;height:22px}
+  .card .cl{max-height:54px;max-width:200px;object-fit:contain;display:none}
+  .card .cn{font-family:'Syne',sans-serif;font-weight:800;font-size:24px;letter-spacing:-.01em;text-align:center;padding:0 22px;line-height:1.1}
+  .card .ln{width:46px;height:2px;margin:12px 0 9px}
+  .card .cs{font-size:8.5px;letter-spacing:.32em;text-transform:uppercase}
+  .card .who{position:absolute;left:18px;bottom:14px;font-size:9px;letter-spacing:.18em;text-transform:uppercase}
+  .phone{width:290px;height:590px;border-radius:44px;padding:11px;background:linear-gradient(160deg,#2a3242,#0d1118);box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.12);position:relative}
+  .phone::before{content:'';position:absolute;top:19px;left:50%;transform:translateX(-50%);width:84px;height:24px;border-radius:20px;background:#05070b;z-index:3}
+  .screen{width:100%;height:100%;border-radius:34px;overflow:hidden;background:#0d1621;position:relative}
+  .screen iframe{width:390px;height:793px;border:0;transform:scale(.6923);transform-origin:0 0;display:block}
+  .hint{font-size:13px;color:var(--muted);text-align:center}
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr;gap:22px}
+    .preview,.stage{display:contents}
+    .cardx{order:-1;position:sticky;top:68px;z-index:10;display:flex;justify-content:center;padding:12px 0 14px;margin:0 -22px;background:rgba(11,16,25,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    .card{width:220px;height:139px;transform:none;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+    .card .cn{font-size:18px}
+    .card .ln{margin:8px 0 6px}
+    .card .cs{font-size:7px}
+    .card .who{font-size:8px;bottom:10px}
+    .card .cl{max-height:40px}
+    .phone{justify-self:center;order:2}
+    .hint{order:1;margin-top:10px}
+    .phone{width:250px;height:508px;border-radius:38px;padding:9px}
+    .screen{border-radius:30px}
+    .screen iframe{transform:scale(.5949)}
+    .back span{display:none}
+  }
+  @media (max-width:420px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a href="/" class="logo" aria-label="ProTap, accueil">Pro<span>Tap</span></a>
+  <a href="/" class="back">← <span>Retour au site</span></a>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Aperçu en direct</div>
+    <h1>Créez votre carte <span style="color:var(--gold)">ProTap</span></h1>
+    <p class="lead">Votre agence, votre logo, vos couleurs : voyez votre carte et votre profil prendre forme en temps réel. Quand elle vous plaît, recevez-la en carte de démonstration, offerte.</p>
+  </section>
+
+  <div class="grid">
+    <div class="panel" id="panel">
+      <div class="form-step">
+        <div class="step"><b>1</b> Votre agence</div>
+        <label class="l" for="ag">Nom de l'agence</label>
+        <input class="inp" id="ag" maxlength="40" placeholder="Ex. Riviera Prestige" value="Riviera Prestige">
+        <label class="l">Logo <span style="opacity:.7">(facultatif)</span></label>
+        <label class="up"><img id="logoPrev" alt=""><span id="logoTxt">Ajouter votre logo (PNG, JPG)</span><input type="file" id="logoFile" accept="image/*"></label>
+        <div class="note" id="logoNote" aria-live="polite"></div>
+
+        <div class="sep"></div>
+        <div class="step"><b>2</b> Vous</div>
+        <div class="two">
+          <div><label class="l" for="nm">Prénom et nom</label><input class="inp" id="nm" maxlength="40" value="Sophie Laurent"></div>
+          <div><label class="l" for="tt">Poste</label><input class="inp" id="tt" maxlength="40" value="Négociatrice · Monaco"></div>
+        </div>
+        <label class="l">Photo <span style="opacity:.7">(facultatif)</span></label>
+        <label class="up"><img id="photoPrev" alt="" style="border-radius:50%;object-fit:cover"><span id="photoTxt">Ajouter une photo</span><input type="file" id="photoFile" accept="image/*"></label>
+        <div class="note" id="photoNote" aria-live="polite"></div>
+
+        <div class="sep"></div>
+        <div class="step"><b>3</b> Votre style</div>
+        <label class="l" id="colLbl">Couleur de votre marque</label>
+        <div class="swatches" role="group" aria-labelledby="colLbl" id="swatches">
+          <label class="custom" title="Couleur personnalisée"><input type="color" id="customColor" value="#D4AF55" aria-label="Couleur personnalisée"><span>+</span></label>
+        </div>
+        <label class="l" id="fondLbl">Style de la carte</label>
+        <div class="seg" role="group" aria-labelledby="fondLbl">
+          <button type="button" id="fDark" aria-pressed="true">Sombre</button>
+          <button type="button" id="fLight" aria-pressed="false">Clair</button>
+        </div>
+
+        <div class="sep"></div>
+        <div class="step"><b>4</b> Recevoir ma carte de démo</div>
+        <p style="font-size:14px;color:var(--muted)">Je prépare votre carte avec ces choix et je vous la présente en main, sans engagement.</p>
+        <form id="leadForm" novalidate>
+          <div class="two">
+            <div><label class="l" for="em">Email professionnel</label><input class="inp" id="em" type="email" autocomplete="email" placeholder="vous@agence.com" aria-describedby="leadErr"></div>
+            <div><label class="l" for="tel">Téléphone</label><input class="inp" id="tel" type="tel" autocomplete="tel" placeholder="06 00 00 00 00"></div>
+          </div>
+          <button class="btn" type="submit">Recevoir ma carte de démo</button>
+          <div class="err" id="leadErr" aria-live="polite"></div>
+        </form>
+      </div>
+      <div class="ok" aria-live="polite">
+        <div style="font-size:40px">✓</div>
+        <h3>C'est noté !</h3>
+        <p>Je prépare votre carte <b id="okAg" style="color:var(--gold2)"></b> et je vous recontacte sous 24 h pour vous la présenter.</p>
+        <p style="margin-top:14px">— Lilian, fondateur de ProTap</p>
+      </div>
+    </div>
+
+    <div class="preview">
+      <div class="stage">
+        <div class="cardx"><div class="card" id="card">
+          <div class="shine"></div>
+          <svg class="nfc" id="cNfc" viewBox="0 0 28 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 14a8 8 0 0 1 0 12"/><path d="M11 9a15 15 0 0 1 0 22"/><path d="M18 4a22 22 0 0 1 0 32"/></svg>
+          <img class="cl" id="cLogo" alt="">
+          <div class="cn" id="cName"></div>
+          <div class="ln" id="cLine"></div>
+          <div class="cs" id="cSub">Carte de visite connectée</div>
+          <div class="who" id="cWho"></div>
+        </div></div>
+        <div class="phone"><div class="screen"><iframe id="pv" src="/profil.html?preview=1" title="Aperçu du profil" loading="eager"></iframe></div></div>
+      </div>
+      <div class="hint">Ce profil est la vraie page ProTap, celle que voient vos clients. Faites-le défiler pour le découvrir.</div>
+    </div>
+  </div>
+</main>
+
+<script>
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzSSdtJe_n0mzj9eQhVh9BZJDdxl3Xm6oBhLnwFNGeeoXkdQ53V9PUMilvSGik08WqBDQ/exec';
+var LEADS_ID = 'lilian';
+var COLORS = [['#D4AF55','Or'],['#B23A48','Bordeaux'],['#2F6FDE','Bleu'],['#1D9E75','Vert'],['#8E7CC3','Lavande'],['#C0C6CF','Argent'],['#E07A5F','Corail']];
+var state = { accent: '#D4AF55', dark: true, logo: '', photo: '' };
+function $(id) { return document.getElementById(id); }
+
+// Pastilles de couleur
+var swBox = $('swatches'), custom = swBox.querySelector('.custom');
+COLORS.forEach(function (c) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'sw'; b.style.background = c[0];
+  b.setAttribute('aria-label', c[1]); b.setAttribute('aria-pressed', c[0] === state.accent ? 'true' : 'false');
+  b.onclick = function () { pick(c[0]); };
+  swBox.insertBefore(b, custom);
+});
+$('customColor').addEventListener('input', function () { pick(this.value, true); });
+function pick(col, isCustom) {
+  state.accent = col;
+  swBox.querySelectorAll('.sw').forEach(function (b) { b.setAttribute('aria-pressed', (!isCustom && b.style.background && rgb2hex(b.style.background) === col.toLowerCase()) ? 'true' : 'false'); });
+  custom.style.outline = isCustom ? '2px solid var(--text)' : '';
+  custom.style.background = isCustom ? col : '';
+  draw();
+}
+function rgb2hex(rgb) { var m = rgb.match(/\d+/g); return m ? '#' + m.slice(0, 3).map(function (x) { return ('0' + (+x).toString(16)).slice(-2); }).join('') : rgb; }
+function lum(hex) { var h = hex.replace('#', ''); var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
+
+$('fDark').onclick = function () { state.dark = true; $('fDark').setAttribute('aria-pressed', 'true'); $('fLight').setAttribute('aria-pressed', 'false'); draw(); };
+$('fLight').onclick = function () { state.dark = false; $('fLight').setAttribute('aria-pressed', 'true'); $('fDark').setAttribute('aria-pressed', 'false'); draw(); };
+['ag', 'nm', 'tt'].forEach(function (id) { $(id).addEventListener('input', draw); });
+
+// Envoi du logo et de la photo (Cloudinary, comme dans l'appli)
+function upload(fileInput, key, prevId, noteId, txtId) {
+  fileInput.addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var note = $(noteId);
+    if (!/^image\//.test(f.type)) { note.textContent = 'Choisissez une image (PNG ou JPG).'; note.style.color = 'var(--red)'; return; }
+    if (f.size > 8 * 1024 * 1024) { note.textContent = 'Image trop lourde (8 Mo maximum).'; note.style.color = 'var(--red)'; return; }
+    var local = URL.createObjectURL(f);
+    $(prevId).src = local; $(prevId).style.display = 'block';
+    state[key] = local; draw();
+    note.style.color = 'var(--muted)'; note.textContent = 'Envoi en cours…';
+    var fd = new FormData(); fd.append('file', f); fd.append('upload_preset', 'protap_upload');
+    fetch('https://api.cloudinary.com/v1_1/dm1tevzqt/image/upload', { method: 'POST', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (!d.secure_url) throw 0; state[key] = d.secure_url; note.style.color = 'var(--green)'; note.textContent = '✓ Ajouté'; $(txtId).textContent = 'Changer'; draw(); })
+      .catch(function () { note.style.color = 'var(--muted)'; note.textContent = 'Aperçu uniquement : le fichier n\'a pas pu être envoyé.'; });
+  });
+}
+upload($('logoFile'), 'logo', 'logoPrev', 'logoNote', 'logoTxt');
+upload($('photoFile'), 'photo', 'photoPrev', 'photoNote', 'photoTxt');
+
+// Le profil envoyé à l'aperçu (vraie page profil.html en mode aperçu)
+function buildProfil() {
+  var ag = $('ag').value.trim() || 'Votre agence', nm = $('nm').value.trim() || 'Votre nom';
+  var slug = ag.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '') || 'agence';
+  var prenom = (nm.split(' ')[0] || 'vous').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
+  return {
+    nom: nm, titre: $('tt').value.trim(), nom_entreprise: ag, logo_url: state.logo, photo: state.photo,
+    couleur_accent: state.accent, couleur_principale: '#0d1621', couleur_secondaire: '#15202e', fond: state.dark ? 'Sombre' : 'Clair',
+    logo_fond: 'sombre', watermark_actif: state.logo ? 'oui' : 'non', langue: 'fr',
+    telephone: '06 00 00 00 00', email: (prenom || 'contact') + '@' + slug + '.com',
+    calendly: '#', catalogue_lien: '#', catalogue_label: 'Nos biens',
+    whatsapp: '0600000000', whatsapp_actif: 'oui', linkedin: '#', linkedin_actif: 'oui', instagram: '#', instagram_actif: 'oui',
+    autre: '#', autre_label: 'Brochure du bien', autre_actif: 'oui',
+    description: 'Je vous accompagne de la première visite à la signature.'
+  };
+}
+var pv = $('pv'), ready = false;
+window.addEventListener('message', function (e) {
+  if (e.origin === location.origin && e.data && e.data.type === 'protap-preview-ready') { ready = true; sendPreview(); }
+});
+pv.addEventListener('load', function () { setTimeout(function () { ready = true; sendPreview(); }, 50); });
+var t = null;
+function sendPreview() { if (!ready) return; clearTimeout(t); t = setTimeout(function () { pv.contentWindow.postMessage({ type: 'protap-preview', profil: buildProfil() }, location.origin); }, 60); }
+
+// La carte physique
+function draw() {
+  var ag = $('ag').value.trim() || 'Votre agence', nm = $('nm').value.trim();
+  var dark = state.dark, a = state.accent;
+  var bg = dark ? 'linear-gradient(135deg,#151d2c 0%,#0b1019 55%,#161f2f 100%)' : 'linear-gradient(135deg,#ffffff 0%,#f3f1ec 60%,#ffffff 100%)';
+  var tx = dark ? '#F0EDE6' : '#15181e', mu = dark ? '#A9A396' : '#6b6f78';
+  var card = $('card');
+  card.style.background = bg; card.style.boxShadow = '0 26px 60px rgba(0,0,0,.55), inset 0 0 0 1px ' + a + '55';
+  $('cName').textContent = ag; $('cName').style.color = tx;
+  $('cLine').style.background = a; $('cSub').style.color = mu; $('cNfc').style.color = a;
+  $('cWho').textContent = nm; $('cWho').style.color = mu;
+  if (state.logo) { $('cLogo').src = state.logo; $('cLogo').style.display = 'block'; $('cName').style.display = 'none'; }
+  else { $('cLogo').style.display = 'none'; $('cName').style.display = 'block'; }
+  sendPreview();
+}
+draw();
+
+// Demande de carte de démo : arrive comme une demande de démo dans le tableau de bord de Lilian
+$('leadForm').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var em = $('em').value.trim(), tel = $('tel').value.trim(), err = $('leadErr');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = 'Indiquez une adresse email valide.'; $('em').focus(); return; }
+  err.textContent = '';
+  var ag = $('ag').value.trim(), nm = $('nm').value.trim();
+  var details = 'Site web : Configurateur · ' + [
+    'Agence : ' + (ag || '—'), 'Poste : ' + ($('tt').value.trim() || '—'),
+    'Couleur : ' + state.accent, 'Style : ' + (state.dark ? 'sombre' : 'clair'),
+    'Logo : ' + (/^https:/.test(state.logo) ? state.logo : 'aucun'), 'Photo : ' + (/^https:/.test(state.photo) ? state.photo : 'aucune')
+  ].join(' · ');
+  var url = SCRIPT_URL + '?nom=' + encodeURIComponent((nm || 'Visiteur') + (ag ? ' · ' + ag : ''))
+    + '&telephone=' + encodeURIComponent(tel) + '&email=' + encodeURIComponent(em)
+    + '&commercial=' + encodeURIComponent(details) + '&id=' + LEADS_ID;
+  new Image().src = url;
+  $('okAg').textContent = ag;
+  $('panel').classList.add('sent');
+  try { if (window.umami) umami.track('configurateur-demande'); } catch (e) {}
+});
+</script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="95e214a4-6449-444e-924a-b8f6dcd6d8bd"></script>
+</body>
+</html>
