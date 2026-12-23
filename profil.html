@@ -451,17 +451,8 @@ function downloadVCard(e) {
   var url = 'https://protap.fr/?id=' + commercialId;
   var entreprise = profil.nom_entreprise || '';
 
-  var note = '';
-  function validLink(val) { return val && val !== 'Aucun' && val.trim() !== '' && val.indexOf('http') !== -1; }
-  if (validLink(profil.linkedin)) note += 'LinkedIn: ' + profil.linkedin + '\n';
-  if (validLink(profil.instagram)) note += 'Instagram: ' + profil.instagram + '\n';
-  if (lienWhatsapp(profil.whatsapp) && profil.whatsapp_actif === 'oui') note += 'WhatsApp: ' + lienWhatsapp(profil.whatsapp) + '\n';
-  if (validLink(profil.tiktok) && profil.tiktok_actif === 'oui') note += 'TikTok: ' + profil.tiktok + '\n';
-  if (validLink(profil.youtube) && profil.youtube_actif === 'oui') note += 'YouTube: ' + profil.youtube + '\n';
-  if (validLink(profil.twitter) && profil.twitter_actif === 'oui') note += 'Twitter: ' + profil.twitter + '\n';
-  if (validLink(profil.calendly)) note += 'Calendly: ' + profil.calendly + '\n';
-  if (validLink(profil.catalogue_lien)) note += 'Site: ' + profil.catalogue_lien + '\n';
-  note += 'Page profil: ' + url;
+  // Dans les notes : uniquement le lien de la carte, pour que le client la retrouve en un clic
+  var note = (getLang(profil.langue) === 'en' ? 'My card: ' : 'Ma carte : ') + url;
 
   var vcard = "BEGIN:VCARD\n"
     + "VERSION:3.0\n"
