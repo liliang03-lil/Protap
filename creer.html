@@ -137,14 +137,13 @@
 
         <div class="sep"></div>
         <div class="step"><b>3</b> Votre style</div>
-        <label class="l" id="colLbl">Couleur de votre marque</label>
+        <label class="l" id="bgLbl">Couleur de fond</label>
+        <div class="swatches" role="group" aria-labelledby="bgLbl" id="bgSwatches">
+          <label class="custom" title="Fond personnalisé"><input type="color" id="customBg" value="#0d1621" aria-label="Couleur de fond personnalisée"><span>+</span></label>
+        </div>
+        <label class="l" id="colLbl">Couleur d'accent <span style="opacity:.7">(traits, icônes, boutons)</span></label>
         <div class="swatches" role="group" aria-labelledby="colLbl" id="swatches">
           <label class="custom" title="Couleur personnalisée"><input type="color" id="customColor" value="#D4AF55" aria-label="Couleur personnalisée"><span>+</span></label>
-        </div>
-        <label class="l" id="fondLbl">Style de la carte</label>
-        <div class="seg" role="group" aria-labelledby="fondLbl">
-          <button type="button" id="fDark" aria-pressed="true">Sombre</button>
-          <button type="button" id="fLight" aria-pressed="false">Clair</button>
         </div>
 
         <div class="sep"></div>
@@ -189,7 +188,8 @@
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzSSdtJe_n0mzj9eQhVh9BZJDdxl3Xm6oBhLnwFNGeeoXkdQ53V9PUMilvSGik08WqBDQ/exec';
 var LEADS_ID = 'lilian';
 var COLORS = [['#D4AF55','Or'],['#B23A48','Bordeaux'],['#2F6FDE','Bleu'],['#1D9E75','Vert'],['#8E7CC3','Lavande'],['#C0C6CF','Argent'],['#E07A5F','Corail']];
-var state = { accent: '#D4AF55', dark: true, logo: '', photo: '' };
+var BGS = [['#0d1621','Bleu nuit'],['#0b0b0c','Noir'],['#13233f','Marine'],['#2a1016','Bordeaux'],['#10261d','Vert anglais'],['#2b2622','Taupe'],['#ffffff','Blanc']];
+var state = { accent: '#D4AF55', bg: '#0d1621', logo: '', photo: '' };
 function $(id) { return document.getElementById(id); }
 
 // Pastilles de couleur
@@ -202,6 +202,29 @@ COLORS.forEach(function (c) {
   swBox.insertBefore(b, custom);
 });
 $('customColor').addEventListener('input', function () { pick(this.value, true); });
+var bgBox = $('bgSwatches'), customBg = bgBox.querySelector('.custom');
+BGS.forEach(function (c) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'sw'; b.style.background = c[0]; b.dataset.col = c[0];
+  b.setAttribute('aria-label', c[1]); b.setAttribute('aria-pressed', c[0] === state.bg ? 'true' : 'false');
+  b.onclick = function () { pickBg(c[0]); };
+  bgBox.insertBefore(b, customBg);
+});
+$('customBg').addEventListener('input', function () { pickBg(this.value, true); });
+function pickBg(col, isCustom) {
+  state.bg = col;
+  bgBox.querySelectorAll('.sw').forEach(function (b) { b.setAttribute('aria-pressed', (!isCustom && b.dataset.col === col) ? 'true' : 'false'); });
+  customBg.style.outline = isCustom ? '2px solid var(--text)' : '';
+  customBg.style.background = isCustom ? col : '';
+  draw();
+}
+// Une teinte un peu plus claire (ou plus foncée) pour les blocs du profil
+function shade(hex, amt) {
+  var h = hex.replace('#', ''), out = '#';
+  for (var i = 0; i < 3; i++) { var v = parseInt(h.substr(i * 2, 2), 16); v = Math.max(0, Math.min(255, Math.round(v + amt * 255))); out += ('0' + v.toString(16)).slice(-2); }
+  return out;
+}
+function isLight() { return lum(state.bg) > 0.6; }
 function pick(col, isCustom) {
   state.accent = col;
   swBox.querySelectorAll('.sw').forEach(function (b) { b.setAttribute('aria-pressed', (!isCustom && b.style.background && rgb2hex(b.style.background) === col.toLowerCase()) ? 'true' : 'false'); });
@@ -212,8 +235,6 @@ function pick(col, isCustom) {
 function rgb2hex(rgb) { var m = rgb.match(/\d+/g); return m ? '#' + m.slice(0, 3).map(function (x) { return ('0' + (+x).toString(16)).slice(-2); }).join('') : rgb; }
 function lum(hex) { var h = hex.replace('#', ''); var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
 
-$('fDark').onclick = function () { state.dark = true; $('fDark').setAttribute('aria-pressed', 'true'); $('fLight').setAttribute('aria-pressed', 'false'); draw(); };
-$('fLight').onclick = function () { state.dark = false; $('fLight').setAttribute('aria-pressed', 'true'); $('fDark').setAttribute('aria-pressed', 'false'); draw(); };
 ['ag', 'nm', 'tt'].forEach(function (id) { $(id).addEventListener('input', draw); });
 
 // Envoi du logo et de la photo (Cloudinary, comme dans l'appli)
@@ -244,7 +265,7 @@ function buildProfil() {
   var prenom = (nm.split(' ')[0] || 'vous').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
   return {
     nom: nm, titre: $('tt').value.trim(), nom_entreprise: ag, logo_url: state.logo, photo: state.photo,
-    couleur_accent: state.accent, couleur_principale: '#0d1621', couleur_secondaire: '#15202e', fond: state.dark ? 'Sombre' : 'Clair',
+    couleur_accent: state.accent, couleur_principale: isLight() ? state.bg : state.bg, couleur_secondaire: isLight() ? shade(state.bg, -0.04) : shade(state.bg, 0.05), fond: isLight() ? 'Clair' : 'Sombre',
     logo_fond: 'sombre', watermark_actif: state.logo ? 'oui' : 'non', langue: 'fr',
     telephone: '06 00 00 00 00', email: (prenom || 'contact') + '@' + slug + '.com',
     calendly: '#', catalogue_lien: '#', catalogue_label: 'Nos biens',
@@ -264,8 +285,8 @@ function sendPreview() { if (!ready) return; clearTimeout(t); t = setTimeout(fun
 // La carte physique
 function draw() {
   var ag = $('ag').value.trim() || 'Votre agence', nm = $('nm').value.trim();
-  var dark = state.dark, a = state.accent;
-  var bg = dark ? 'linear-gradient(135deg,#151d2c 0%,#0b1019 55%,#161f2f 100%)' : 'linear-gradient(135deg,#ffffff 0%,#f3f1ec 60%,#ffffff 100%)';
+  var dark = !isLight(), a = state.accent, base = state.bg;
+  var bg = 'linear-gradient(135deg,' + shade(base, dark ? 0.05 : 0.02) + ' 0%,' + shade(base, dark ? -0.02 : -0.04) + ' 55%,' + shade(base, dark ? 0.06 : 0.01) + ' 100%)';
   var tx = dark ? '#F0EDE6' : '#15181e', mu = dark ? '#A9A396' : '#6b6f78';
   var card = $('card');
   card.style.background = bg; card.style.boxShadow = '0 26px 60px rgba(0,0,0,.55), inset 0 0 0 1px ' + a + '55';
@@ -287,7 +308,7 @@ $('leadForm').addEventListener('submit', function (ev) {
   var ag = $('ag').value.trim(), nm = $('nm').value.trim();
   var details = 'Site web : Configurateur · ' + [
     'Agence : ' + (ag || '—'), 'Poste : ' + ($('tt').value.trim() || '—'),
-    'Couleur : ' + state.accent, 'Style : ' + (state.dark ? 'sombre' : 'clair'),
+    'Fond : ' + state.bg, 'Accent : ' + state.accent,
     'Logo : ' + (/^https:/.test(state.logo) ? state.logo : 'aucun'), 'Photo : ' + (/^https:/.test(state.photo) ? state.photo : 'aucune')
   ].join(' · ');
   var url = SCRIPT_URL + '?nom=' + encodeURIComponent((nm || 'Visiteur') + (ag ? ' · ' + ag : ''))
